@@ -1137,6 +1137,10 @@ body.app ::selection {
     display: none;
   }
 
+  .line-items .hide-sm {
+    display: none;
+  }
+
   .data-table .hide-sm,
   .data-table .col-status,
   .data-table .num {
