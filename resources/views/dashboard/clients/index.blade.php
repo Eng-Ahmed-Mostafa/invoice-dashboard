@@ -29,7 +29,7 @@
                     @forelse ($clients as $client)
                         <tr>
                             <th scope="row" class="num">{{ $loop->iteration + $clients->firstItem() - 1 }}</th>
-                            <td class="name">{{ $client->username }}</td>
+                            <td class="name cell-primary">{{ $client->username }}</td>
                             <td class="muted hide-sm">{{ $client->email }}</td>
                             <td class="mono hide-sm">{{ $client->phone }}</td>
                             <td class="muted hide-sm">

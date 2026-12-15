@@ -40,7 +40,7 @@
                             @foreach ($invoices as $invoice)
                                 <tr>
                                     <th scope="row" class="num">{{ $loop->iteration }}</th>
-                                    <td class="mono">{{ $invoice->invoice_number }}</td>
+                                    <td class="mono cell-primary">{{ $invoice->invoice_number }}</td>
                                     <td class="mono hide-sm">{{ $invoice->invoice_date?->format('j M Y') }}</td>
                                     <td class="mono hide-sm">{{ $invoice->due_date?->format('j M Y') }}</td>
                                     <td class="amount">${{ number_format($invoice->total_amount, 2) }}</td>

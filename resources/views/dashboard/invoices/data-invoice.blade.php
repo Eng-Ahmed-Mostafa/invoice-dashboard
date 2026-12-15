@@ -1,10 +1,10 @@
 @forelse ($invoices as $invoice)
     <tr>
         <th scope="row" class="num">{{ $loop->iteration + $invoices->firstItem() - 1 }}</th>
-        <td class="mono">
+        <td class="mono cell-primary">
             {{ $invoice->invoice_number }}<span class="status-dot {{ $invoice->status === 'paid' ? 'status-dot--paid' : 'status-dot--unpaid' }}" aria-hidden="true"></span>
         </td>
-        <td class="name">{{ $invoice->client->username ?? 'Deleted client' }}</td>
+        <td class="name cell-secondary">{{ $invoice->client->username ?? 'Deleted client' }}</td>
         <td class="muted hide-sm">
             <span class="truncate" title="{{ $invoice->client->address ?? '' }}">{{ $invoice->client->address ?? '-' }}</span>
         </td>

@@ -27,7 +27,7 @@
                 <x-field name="invoice_date" type="date" label="Issued" :value="old('invoice_date', $invoice->invoice_date?->toDateString())" required />
                 <x-field name="due_date" type="date" label="Due" :value="old('due_date', $invoice->due_date?->toDateString())" required />
                 <div class="field">
-                    <label class="field__label" for="client_id">Client <span class="field__req" aria-hidden="true">*</span></label>
+                    <label class="field__label" for="client_id">Client<span class="field__req" aria-hidden="true">*</span></label>
                     <select class="form-select @error('client_id') is-invalid @enderror" name="client_id" id="client_id" required>
                         <option value="">Select a client</option>
                         @foreach ($clients as $client)

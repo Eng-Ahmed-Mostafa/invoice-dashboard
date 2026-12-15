@@ -36,9 +36,9 @@
                                     <span class="thumb thumb--empty" aria-hidden="true"><i class="fa-regular fa-image"></i></span>
                                 @endif
                             </td>
-                            <td>
-                                <span class="name d-block">{{ $product->title }}</span>
-                                <span class="mono">{{ $product->slug }}</span>
+                            <td class="cell-primary cell-inline">
+                                <span class="name">{{ $product->title }}</span>
+                                <span class="mono cell-secondary">{{ $product->slug }}</span>
                             </td>
                             <td class="amount">${{ number_format($product->price, 2) }}</td>
                             <td class="mono hide-sm">{{ $product->quantity }}</td>

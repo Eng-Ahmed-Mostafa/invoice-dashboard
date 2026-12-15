@@ -1059,13 +1059,12 @@ body.app ::selection {
     position: static;
     height: auto;
     flex-direction: row;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 10px 14px;
     padding: 10px var(--page-pad);
     border-right: 0;
     border-bottom: 1px solid var(--line);
-    overflow-x: auto;
   }
 
   .sidebar .brand {
@@ -1074,7 +1073,7 @@ body.app ::selection {
 
   .sidebar .nav {
     flex-direction: row;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
   }
@@ -1104,6 +1103,19 @@ body.app ::selection {
 @media (max-width: 760px) {
   .main {
     padding: 16px;
+  }
+
+  /* Nav chips: four items do not fit on one phone-width row, so lay them out
+     as a 2x2 grid. Nothing is clipped and the header stays two rows tall. */
+  .sidebar .nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .sidebar .nav__item {
+    justify-content: center;
   }
 
   .topbar,
@@ -1141,57 +1153,114 @@ body.app ::selection {
     display: none;
   }
 
+  /* Phone rows: identifier and amount on the first line, context and actions
+     on the second. The identifier and the amount never truncate. */
+  .table.data-table {
+    table-layout: auto;
+    min-width: 0;
+  }
+
+  .data-table thead {
+    display: none;
+  }
+
+  .data-table tbody {
+    display: block;
+  }
+
+  .data-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "primary amount"
+      "secondary actions";
+    align-items: baseline;
+    gap: 3px 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .data-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .data-table tbody td,
+  .data-table tbody th {
+    display: block;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .data-table tbody tr:has(> td[colspan]) {
+    display: block;
+    padding: 0;
+  }
+
   .data-table .hide-sm,
   .data-table .col-status,
   .data-table .num {
     display: none;
   }
 
-  .table.data-table {
-    table-layout: fixed;
+  .data-table .cell-primary {
+    grid-area: primary;
+    white-space: nowrap;
+    font-size: 13px;
   }
 
-  .data-table tbody td,
-  .data-table thead th {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .data-table .name {
-    max-width: none;
-  }
-
-  .data-table .amount {
+  .data-table .cell-primary.mono {
     font-size: 12.5px;
-  }
-
-  .data-table .col-invoice {
-    width: 76px;
-  }
-
-  .data-table .col-amount {
-    width: 84px;
-  }
-
-  .data-table .col-actions {
-    width: 88px;
-  }
-
-  .data-table .mono {
-    width: 72px;
-    font-size: 10.5px;
     letter-spacing: 0;
   }
 
-  .data-table .actions-cell {
-    width: 96px;
+  .data-table .cell-stack {
+    white-space: normal;
   }
 
-  .data-table thead th,
-  .data-table tbody td,
-  .data-table tbody th {
-    padding-left: 6px;
-    padding-right: 6px;
+  .data-table .cell-inline {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .data-table .cell-inline > .name {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .data-table .cell-inline > .cell-secondary {
+    flex: 1 1 auto;
+  }
+
+  .data-table tbody tr:not(:has(.cell-secondary)) .actions-cell {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+
+  .data-table .cell-secondary {
+    grid-area: secondary;
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink-2);
+    font-size: 12.5px;
+  }
+
+  .data-table .amount {
+    grid-area: amount;
+    white-space: nowrap;
+    font-size: 13.5px;
+  }
+
+  .data-table .actions-cell {
+    grid-area: actions;
+    justify-self: end;
+    width: auto;
   }
 
   .row-actions {
@@ -1211,18 +1280,8 @@ body.app ::selection {
     display: inline-block;
   }
 
-  .data-table thead th,
-  .data-table tbody td,
-  .data-table tbody th {
-    padding: 10px 8px;
-  }
-
   .data-table .truncate {
     max-width: 150px;
-  }
-
-  .table.data-table {
-    min-width: 0;
   }
 
   .page__title {
