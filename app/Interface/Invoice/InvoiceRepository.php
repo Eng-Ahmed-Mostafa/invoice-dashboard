@@ -15,11 +15,16 @@ class InvoiceRepository implements InvoiceInterface
 
     public function invoiceQuery($query)
     {
+        // A % or _ the user types is a character they are looking for, not a SQL wildcard.
+        $term = '%' . addcslashes((string) $query, '\\%_') . '%';
+
         return Invoice::query()->whereRelation('client.user', 'id', Auth::id())
-            ->when($query, function ($q) use ($query) {
-                $q->where(function ($search) use ($query) {
-                    $search->where('invoice_number', 'like', '%' . $query . '%')
-                        ->orWhereRelation('client', 'username', 'like', "%{$query}%");
+            ->when(filled($query), function ($q) use ($term) {
+                $q->where(function ($search) use ($term) {
+                    $search->whereRaw("invoice_number like ? escape '\\'", [$term])
+                        ->orWhereHas('client', function ($client) use ($term) {
+                            $client->whereRaw("username like ? escape '\\'", [$term]);
+                        });
                 });
             })
             ->with(['client', 'invoiceItems'])

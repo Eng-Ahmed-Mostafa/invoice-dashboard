@@ -14,7 +14,7 @@
     <div class="toolbar">
         <label class="search" for="searchInput">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            <input type="search" id="searchInput" placeholder="Search invoice number or client" autocomplete="off">
+            <input type="search" id="searchInput" value="{{ request('query') }}" placeholder="Search invoice number or client" autocomplete="off">
         </label>
     </div>
 
@@ -75,9 +75,18 @@
     <script>
         $(document).ready(function() {
 
-            // Handle search
-            $('#searchInput').on('keyup', function() {
-                fetchInvoices($(this).val());
+            const indexUrl = '{{ route('dashboard.invoices.index') }}';
+            let searchTimer = null;
+            let latestRequest = 0;
+
+            // Search as the user types, including a paste or the field's clear button.
+            // The short delay sends one request instead of one per keystroke, and the
+            // request counter stops an older, slower response from replacing a newer one.
+            $('#searchInput').on('input search', function() {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(function() {
+                    fetchInvoices($('#searchInput').val());
+                }, 250);
             });
 
             // Handle pagination (needs event delegation)
@@ -87,18 +96,47 @@
                 fetchInvoices($('#searchInput').val(), pageUrl);
             });
 
-            function fetchInvoices(query = '', pageUrl = '{{ route('dashboard.invoices.index') }}') {
+            function fetchInvoices(query = '', pageUrl = indexUrl) {
+                // Pager links already carry the query they were built with; drop it so the
+                // value in the box is the only one sent.
+                const url = new URL(pageUrl, window.location.origin);
+                url.searchParams.delete('query');
+
+                const requestId = ++latestRequest;
+
                 $.ajax({
-                    url: pageUrl,
+                    url: url.toString(),
                     type: 'GET',
                     data: {
                         query: query
                     },
                     success: function(response) {
+                        if (requestId !== latestRequest) {
+                            return;
+                        }
+
                         $('#invoicesTableBody').html(response.table);
                         $('#paginationWrapper').html(response.pagination);
+
+                        // Keep the address bar in step with what is on screen, so a
+                        // reload shows the same filtered page.
+                        const page = url.searchParams.get('page');
+                        const params = new URLSearchParams();
+
+                        if (query) {
+                            params.set('query', query);
+                        }
+                        if (page && page !== '1') {
+                            params.set('page', page);
+                        }
+
+                        const qs = params.toString();
+                        history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
                     },
                     error: function(err) {
+                        if (requestId !== latestRequest) {
+                            return;
+                        }
                         console.log(err.status);
                         console.log(err.responseText);
                     }
