@@ -95,7 +95,24 @@ class InvoiceController extends Controller
         $products = $this->productRepository->getAllProducts();
         $invoice = $this->invoiceRepository->getInvoiceByIdWithItems($id);
 
-        return view('dashboard.invoices.edit', compact('invoice', 'clients', 'products'));
+        // The line-item table is drawn by the form script, so hand it the invoice's
+        // existing lines. The stock ceiling adds this line's own quantity back, because
+        // saving restores the old quantities before it validates the new ones.
+        $selectedProducts = $invoice->invoiceItems->loadMissing('product')->mapWithKeys(function ($item) {
+            $stock = $item->product?->quantity ?? 0;
+
+            return [$item->product_id => [
+                'product_id' => $item->product_id,
+                'title' => $item->product?->title ?? 'Product #' . $item->product_id,
+                'basePrice' => $item->product?->price ?? $item->unit_price,
+                'price' => $item->unit_price,
+                'description' => $item->description ?? '',
+                'quantity' => $item->quantity,
+                'baseQuantity' => $stock + $item->quantity,
+            ]];
+        });
+
+        return view('dashboard.invoices.edit', compact('invoice', 'clients', 'products', 'selectedProducts'));
     }
 
     /**
