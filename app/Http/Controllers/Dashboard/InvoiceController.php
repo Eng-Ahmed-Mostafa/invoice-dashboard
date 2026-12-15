@@ -130,6 +130,19 @@ class InvoiceController extends Controller
     }
 
     /**
+     * Move an invoice between paid and unpaid.
+     */
+    public function toggleStatus(string $id)
+    {
+        $invoice = $this->invoiceRepository->toggleStatus($id);
+
+        return redirect()->back()->with(
+            'success',
+            $invoice->status === 'paid' ? 'Invoice marked as paid.' : 'Invoice marked as unpaid.'
+        );
+    }
+
+    /**
      * Generate PDF for the specified invoice.
      */
     public function generatePdf(Invoice $invoice)

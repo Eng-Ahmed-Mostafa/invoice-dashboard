@@ -22,6 +22,15 @@
                         <i class="fa-solid fa-pen-to-square"></i>
                     </a>
                     
+                    <form action="{{ route('dashboard.invoices.status', $invoice->id) }}" method="POST">
+                        @csrf
+                        <button type="submit"
+                            class="btn {{ $invoice->status === 'paid' ? 'btn-secondary' : 'btn-success' }}"
+                            title="{{ $invoice->status === 'paid' ? 'Mark as unpaid' : 'Mark as paid' }}">
+                            <i class="fa-solid {{ $invoice->status === 'paid' ? 'fa-rotate-left' : 'fa-check' }}"></i>
+                        </button>
+                    </form>
+
                     <button type="button" class="btn btn-danger openDeleteModal"
                         data-url="{{ route('dashboard.invoices.destroy', $invoice->id) }}"
                         data-bs-toggle="modal" data-bs-target="#deleteModal">

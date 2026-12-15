@@ -83,6 +83,17 @@ class InvoiceRepository implements InvoiceInterface
         return Invoice::whereRelation('client.user', 'id', Auth::id())->with('invoiceItems')->findOrFail($id);
     }
 
+    public function toggleStatus(int $id)
+    {
+        $invoice = Invoice::whereRelation('client.user', 'id', Auth::id())->findOrFail($id);
+
+        $invoice->update([
+            'status' => $invoice->status === 'paid' ? 'unpaid' : 'paid',
+        ]);
+
+        return $invoice;
+    }
+
     public function updateInvoice(InvoiceRequest $request, int $id, array $items)
     {
         return DB::transaction(function () use ($request, $id, $items) {

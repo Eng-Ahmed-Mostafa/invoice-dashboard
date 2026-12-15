@@ -7,6 +7,12 @@
     {{-- <button class="btn btn-primary mb-3" onclick="downloadInvoicesPDF()">
             <i class="fa-solid fa-file-pdf"></i> Export PDF
         </button> --}}
+    @if (session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
     <input type="search" id="searchInput" class="form-control mb-3" placeholder="Search invoices Number or Client">
     <div class="table-responsive overflow-auto h-50 mt-5 rounded-4">
         <table class="table table-hover table-warning table-striped">

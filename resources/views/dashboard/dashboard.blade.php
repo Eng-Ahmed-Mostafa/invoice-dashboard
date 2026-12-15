@@ -10,8 +10,16 @@
             </div>
             <div class="col">
                 <div class="text-bg-success rounded-4 p-3">
-                    <h3 class="fs-3 fw-bold">Total sales amount</h3>
-                    <span class="fs-1">{{ $invoices->sum('total_amount') }}</span>
+                    <h3 class="fs-3 fw-bold">Paid invoices</h3>
+                    <span class="fs-1">{{ $paidCount }}</span>
+                    <span class="fs-4 d-block">${{ number_format($paidAmount, 2) }}</span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="text-bg-secondary rounded-4 p-3">
+                    <h3 class="fs-3 fw-bold">Unpaid invoices</h3>
+                    <span class="fs-1">{{ $unpaidCount }}</span>
+                    <span class="fs-4 d-block">${{ number_format($unpaidAmount, 2) }}</span>
                 </div>
             </div>
             <div class="col">

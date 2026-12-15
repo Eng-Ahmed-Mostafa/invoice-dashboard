@@ -12,6 +12,12 @@
     <p>Due date: {{ $invoice->due_date->format('Y-m-d') }}</p>
     <p>Total: ${{ $invoice->total_amount }}</p>
     <p class="badge {{ $invoice->status == 'unpaid' ? 'text-bg-secondary' : 'text-bg-primary' }}">{{ $invoice->status }}</p>
+    <form action="{{ route('dashboard.invoices.status', $invoice->id) }}" method="POST" class="mb-3">
+        @csrf
+        <button type="submit" class="btn btn-sm {{ $invoice->status === 'paid' ? 'btn-outline-secondary' : 'btn-outline-success' }}">
+            {{ $invoice->status === 'paid' ? 'Mark as unpaid' : 'Mark as paid' }}
+        </button>
+    </form>
     <p class="mb-0 fw-bold">client Details</p>
     <ul class="list-unstyled ps-4">
         <li>name: {{ $invoice->client->username ?? 'Deleted client' }}</li>

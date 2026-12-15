@@ -23,6 +23,9 @@ Route::prefix('dashboard')->middleware(['auth'])->name('dashboard.')->group(func
     // products
     Route::resource('products', ProductController::class);
 
+    // mark an invoice paid / unpaid
+    Route::post('invoices/{invoice}/status', [InvoiceController::class, 'toggleStatus'])->name('invoices.status');
+
     // pdf invoice details
     Route::get('invoices/{invoice}/pdf', [InvoiceController::class, 'generatePdf'])->name('invoices.pdf');
 });
