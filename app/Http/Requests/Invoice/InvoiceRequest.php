@@ -69,7 +69,11 @@ class InvoiceRequest extends FormRequest
                     return;
                 }
 
-                if (! Product::whereKey($item['product_id'])->exists()) {
+                $owned = Product::whereKey($item['product_id'])
+                    ->where('user_id', Auth::id())
+                    ->exists();
+
+                if (! $owned) {
                     $fail('One of the selected products no longer exists.');
 
                     return;

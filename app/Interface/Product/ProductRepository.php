@@ -12,16 +12,19 @@ class ProductRepository implements ProductInterface
 {
     public function getAllProducts()
     {
-        return Product::all();
+        return Product::where('user_id', Auth::id())->get();
     }
     public function getAllPaginatedWithUser()
     {
-        return Product::with('user')->paginate(10);
+        return Product::where('user_id', Auth::id())->with('user')->paginate(10);
     }
 
     public function getFirstFromTrashBySlug(string $slug)
     {
-        return Product::onlyTrashed()->where('slug', $slug)->first();
+        return Product::onlyTrashed()
+            ->where('user_id', Auth::id())
+            ->where('slug', $slug)
+            ->first();
     }
 
     public function restoreProductBySlug(ProductRequest $request)
@@ -57,7 +60,7 @@ class ProductRepository implements ProductInterface
 
     public function findProductBySlug(string $slug)
     {
-        return Product::where('slug', $slug)->firstOrFail();
+        return Product::where('user_id', Auth::id())->where('slug', $slug)->firstOrFail();
     }
 
     public function removeImage(Product $product)

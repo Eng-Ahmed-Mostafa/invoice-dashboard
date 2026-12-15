@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Product;
 
-use App\Models\Product;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class ProductRequest extends FormRequest
@@ -25,7 +25,14 @@ class ProductRequest extends FormRequest
     {
         return [
             'title'=> 'required|max:255',
-            'slug'=> ['required', 'max:255', Rule::unique('products', 'slug')->whereNull('deleted_at')->ignore($this->route('product'))],
+            'slug' => [
+                'required',
+                'max:255',
+                Rule::unique('products', 'slug')
+                    ->where(fn ($query) => $query->where('user_id', Auth::id()))
+                    ->whereNull('deleted_at')
+                    ->ignore($this->route('product')),
+            ],
             'image'=> 'nullable|image|mimes:png,jpg,jpeg,gif|max:2048',
             'price'=> 'required|numeric|min:0',
             'quantity'=> 'required|integer|min:0',

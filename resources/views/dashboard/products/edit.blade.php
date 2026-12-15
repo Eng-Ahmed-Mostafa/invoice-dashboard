@@ -63,7 +63,9 @@
             </div>
         </div>
         <div id="image" class="mt-2 {{ $product->image ? '' : 'hidden' }}" width="100" height="100">
-            <img class="image-fluid object-fit-cover" width="100" src="{{ asset('storage/' . $product->image) }}" alt="">
+            @if ($product->image)
+                <img class="image-fluid object-fit-cover" width="100" src="{{ asset('storage/' . $product->image) }}" alt="">
+            @endif
         </div>
         <button class="btn btn-primary mt-3">Edit</button>
     </form>

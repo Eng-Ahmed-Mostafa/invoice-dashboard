@@ -5,7 +5,9 @@
     <hr class="my-4">
     <h3>{{ $product->title }}</h3>
     <p>Slug: {{ $product->slug }}</p>
-    <img class="rounded-4" src="{{ asset('storage/'.$product->image) }}" alt="" width="200" height="200">
+    @if ($product->image)
+        <img class="rounded-4" src="{{ asset('storage/'.$product->image) }}" alt="" width="200" height="200">
+    @endif
     <p class="mt-2">Price: ${{ $product->price }}</p>
     <p>quantity: {{ $product->quantity }}</p>
     <p class="mb-0 fw-bold">User Details</p>

@@ -23,7 +23,9 @@
                                 <span class="text-secondary">{{ $product->slug }}</span>
                             </td>
                             <td>
-                                <img class="rounded-4" src="{{ asset('storage/' . $product->image) }}" alt="" width="40" height="40">
+                                @if ($product->image)
+                                    <img class="rounded-4" src="{{ asset('storage/' . $product->image) }}" alt="" width="40" height="40">
+                                @endif
                             </td>
                             <td>${{ $product->price }}</td>
                             <td>{{ $product->user->name }}</td>
