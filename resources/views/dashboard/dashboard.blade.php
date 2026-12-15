@@ -51,12 +51,12 @@
                         <tr>
                             <th scope="row">{{ $loop->index + 1 }}</th>
                             <td>{{ $invoice->invoice_number }}</td>
-                            <td>{{ $invoice->client->username }}</td>
+                            <td>{{ $invoice->client->username ?? 'Deleted client' }}</td>
 
                             <td>{{ $invoice->invoice_date->format('Y-m-d') }}</td>
                             <td>{{ $invoice->due_date->format('Y-m-d') }}</td>
                             <td>${{ $invoice->total_amount }}</td>
-                            <td><span class="badge {{ $invoice->status == 'unpaid'? 'text-bg-secondary' : 'text-bg-primary' }}">unpaid</span></td>
+                            <td><span class="badge {{ $invoice->status == 'unpaid'? 'text-bg-secondary' : 'text-bg-primary' }}">{{ $invoice->status }}</span></td>
                         </tr>
                         
                     @endforeach

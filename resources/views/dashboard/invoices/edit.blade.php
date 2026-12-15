@@ -8,6 +8,9 @@
             {{ session('warning') }}
         </div>
     @endif
+    @error('products_json')
+        <div class="alert alert-danger">{{ $message }}</div>
+    @enderror
     <form id="invoiceForm" action="{{ route('dashboard.invoices.update',['invoice'=>$invoice->id]) }}" method="POST">
         @method('PUT')
         @csrf
@@ -146,13 +149,13 @@
     foreach($invoice->invoiceItems as $item) {
         $selectedProducts[$item->product_id] = [
             'product_id' => $item->product_id,
-            'title' => $item->product->slug ?? $item->product->name,
+            'title' => $item->product?->title ?? 'Deleted product',
             'basePrice' => $item->unit_price,
             'price' => $item->unit_price,
             'description' => $item->description,
             'quantity' => $item->quantity,
-            'baseQuantity' => $item->product->quantity ?? 0,
-            'oldQuantity' => $item->product->quantity + $item->quantity
+            'baseQuantity' => $item->product?->quantity ?? 0,
+            'oldQuantity' => ($item->product?->quantity ?? 0) + $item->quantity
         ];
     }
 @endphp
@@ -181,7 +184,7 @@
                 let id = option.data('list');
                 let baseQuantity = option.data('base-quantity');
 
-                $('#quantityInput').attr('max',oldQuantity);
+                $('#quantityInput').attr('max',baseQuantity);
                 $('#priceDisplay').html(price ? `$${price}` : '$00');
             });
 
@@ -216,7 +219,7 @@
                     description: description,
                     quantity: quantity,
                     baseQuantity: baseQuantity,
-                    oldQuantity: selectedProducts[id].oldQuantity
+                    oldQuantity: selectedProducts[id]?.oldQuantity ?? (Number(baseQuantity) + Number(quantity))
                 }
 
                 // reset inputs

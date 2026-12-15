@@ -43,16 +43,16 @@
     <div id="details" class="p-4">
         <h1 class="text-center fw-bold fs-1">Invoice Details</h1>
         <hr class="my-4">
-        <h3 class="mb-3">Invoice #{{ $invoice->id }}</h3>
+        <h3 class="mb-3">Invoice #{{ $invoice->invoice_number }}</h3>
         <ul class="list-unstyled mb-4">
-            <li>date: {{ $invoice->created_at->format('Y-m-d') }}</li>
+            <li>date: {{ $invoice->invoice_date->format('Y-m-d') }}</li>
             <li>due date: {{ $invoice->due_date->format('Y-m-d') }}</li>
         </ul>
         <h3 class="mb-3">Client Information</h3>
-        <ul class="list-unstyled mb-4"></ul>
-            <li>name: {{ $invoice->client->username }}</li>
-            <li>email: {{ $invoice->client->email }}</li>
-            <li>phone: {{ $invoice->client->phone }}</li>
+        <ul class="list-unstyled mb-4">
+            <li>name: {{ $invoice->client->username ?? 'Deleted client' }}</li>
+            <li>email: {{ $invoice->client->email ?? '' }}</li>
+            <li>phone: {{ $invoice->client->phone ?? '' }}</li>
         </ul>
         <h3 class="mb-3">Products</h3>
         <table class="table table-bordered">
@@ -69,7 +69,7 @@
                 @foreach ($invoice->invoiceItems as $product)
                     <tr>
                         <th scope="row">{{ $loop->index + 1 }}</th>
-                        <td>{{ $product->product->title }}</td>
+                        <td>{{ $product->product->title ?? 'Deleted product' }}</td>
                         <td>${{ $product->unit_price }}</td>
                         <td>{{ $product->quantity }}</td>
                         <td>${{ $product->unit_price * $product->quantity }}</td>

@@ -135,7 +135,7 @@ class InvoiceController extends Controller
     public function generatePdf(Invoice $invoice)
     {
         // Ensure the authenticated user owns the invoice
-        if ($invoice->client->user_id !== Auth::id()) {
+        if ($invoice->client?->user_id !== Auth::id()) {
             return redirect()->route('dashboard.invoices.index')->with('error', 'Unauthorized access to invoice PDF.');
         }
         // Generate PDF logic here (using a PDF library like Dompdf or Snappy)

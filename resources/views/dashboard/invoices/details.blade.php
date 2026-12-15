@@ -14,7 +14,7 @@
     <p class="badge {{ $invoice->status == 'unpaid' ? 'text-bg-secondary' : 'text-bg-primary' }}">{{ $invoice->status }}</p>
     <p class="mb-0 fw-bold">client Details</p>
     <ul class="list-unstyled ps-4">
-        <li>name: {{ $invoice->client->username }}</li>
+        <li>name: {{ $invoice->client->username ?? 'Deleted client' }}</li>
         <li>email: {{ $invoice->client->email }}</li>
         <li>phone: {{ $invoice->client->phone }}</li>
     </ul>
@@ -36,12 +36,14 @@
                         <tr>
                             <th scope="row">{{ $loop->index + 1 }}</th>
                             <td>
-                                {{ $product->product->title }}
+                                {{ $product->product->title ?? 'Deleted product' }}
                                 <br>
-                                <span class="text-secondary">{{ $product->product->slug }}</span>
+                                <span class="text-secondary">{{ $product->product?->slug }}</span>
                             </td>
                             <td>
-                                <img class="rounded-4" src="{{ asset('storage/'.$product->product->image) }}" alt="" width="40" height="40">
+                                @if ($product->product?->image)
+                                    <img class="rounded-4" src="{{ asset('storage/'.$product->product->image) }}" alt="" width="40" height="40">
+                                @endif
                             </td>
                             <td>${{ $product->unit_price }}</td>
                             <td>{{ $product->quantity }}</td>

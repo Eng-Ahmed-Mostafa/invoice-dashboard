@@ -12,6 +12,6 @@ interface InvoiceInterface
     public function createInvoiceItems(int $invoice_id, array $items);
     public function getInvoiceByIdWithItems(int $id);
     public function updateInvoice(InvoiceRequest $request, int $id, array $items);
-    public function increaseProductQuantity(array $items);
-    public function decreaseProductQuantity(array $items);
+    public function increaseProductQuantity(iterable $items);
+    public function decreaseProductQuantity(iterable $items);
 }

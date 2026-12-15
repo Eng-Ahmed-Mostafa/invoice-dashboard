@@ -7,6 +7,8 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Product;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class InvoiceRepository implements InvoiceInterface
 {
@@ -30,7 +32,9 @@ class InvoiceRepository implements InvoiceInterface
             $product = Product::findOrFail($item['product_id']);
 
             if ($item['quantity'] > $product->quantity) {
-                return redirect()->back()->with('warning', 'The quantity for product not available!');
+                throw ValidationException::withMessages([
+                    'products_json' => "The quantity for {$product->title} is not available (only {$product->quantity} left).",
+                ]);
             }
 
             $total_amount += $product->price * $item['quantity'];
@@ -40,17 +44,21 @@ class InvoiceRepository implements InvoiceInterface
 
     public function createInvoice(InvoiceRequest $request, array $items)
     {
-        $total_amount = $this->calcTotalAmount($items);
+        return DB::transaction(function () use ($request, $items) {
+            $total_amount = $this->calcTotalAmount($items);
 
-        $invoice = Invoice::create([
-            'invoice_number' => $request->invoice_number,
-            'invoice_date' => $request->invoice_date,
-            'due_date' => $request->due_date,
-            'client_id' => $request->client_id,
-            'total_amount' => $total_amount,
-        ]);
+            $invoice = Invoice::create([
+                'invoice_number' => $request->invoice_number,
+                'invoice_date' => $request->invoice_date,
+                'due_date' => $request->due_date,
+                'client_id' => $request->client_id,
+                'total_amount' => $total_amount,
+            ]);
 
-        $this->createInvoiceItems($invoice->id, $items);
+            $this->createInvoiceItems($invoice->id, $items);
+
+            return $invoice;
+        });
     }
 
     public function createInvoiceItems(int $invoice_id, array $items)
@@ -77,35 +85,55 @@ class InvoiceRepository implements InvoiceInterface
 
     public function updateInvoice(InvoiceRequest $request, int $id, array $items)
     {
-        $total_amount = $this->calcTotalAmount($items);
+        return DB::transaction(function () use ($request, $id, $items) {
+            $invoice = Invoice::whereRelation('client.user', 'id', Auth::id())
+                ->with('invoiceItems')
+                ->findOrFail($id);
 
-        $invoice = Invoice::findOrFail($id);
-        $invoice->update([
-            'invoice_number' => $request->invoice_number,
-            'invoice_date' => $request->invoice_date,
-            'due_date' => $request->due_date,
-            'client_id' => $request->client_id,
-            'total_amount' => $total_amount,
-        ]);
+            // Give the old lines' quantities back before validating and applying the new ones,
+            // otherwise editing an invoice counts its own quantities against the stock twice.
+            $this->increaseProductQuantity($invoice->invoiceItems);
+            $invoice->invoiceItems()->delete();
 
-        // Update Invoice Items
-        $invoice->invoiceItems()->delete();
-        $this->createInvoiceItems($invoice->id, $items);
+            $total_amount = $this->calcTotalAmount($items);
+
+            $invoice->update([
+                'invoice_number' => $request->invoice_number,
+                'invoice_date' => $request->invoice_date,
+                'due_date' => $request->due_date,
+                'client_id' => $request->client_id,
+                'total_amount' => $total_amount,
+            ]);
+
+            $this->createInvoiceItems($invoice->id, $items);
+
+            return $invoice;
+        });
     }
 
-    public function increaseProductQuantity(array $items)
+    public function increaseProductQuantity(iterable $items)
     {
         foreach ($items as $item) {
-            $product = Product::findOrFail($item['product_id']);
+            $product = Product::find($item['product_id']);
+
+            if (! $product) {
+                continue;
+            }
+
             $product->quantity += $item['quantity'];
             $product->save();
         }
     }
 
-    public function decreaseProductQuantity(array $items)
+    public function decreaseProductQuantity(iterable $items)
     {
         foreach ($items as $item) {
-            $product = Product::findOrFail($item['product_id']);
+            $product = Product::find($item['product_id']);
+
+            if (! $product) {
+                continue;
+            }
+
             $product->quantity -= $item['quantity'];
             $product->save();
         }

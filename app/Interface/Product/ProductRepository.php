@@ -34,7 +34,7 @@ class ProductRepository implements ProductInterface
         return null;
     }
 
-    public function storeImage(UploadedFile $image)
+    public function storeImage(?UploadedFile $image)
     {
         if ($image) {
             return $image->store('images/products', 'public');
@@ -62,7 +62,7 @@ class ProductRepository implements ProductInterface
 
     public function removeImage(Product $product)
     {
-        if (Storage::disk('public')->exists($product->image)) {
+        if ($product->image && Storage::disk('public')->exists($product->image)) {
             Storage::disk('public')->delete($product->image);
         }
         return null;

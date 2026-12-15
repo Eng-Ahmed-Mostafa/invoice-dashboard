@@ -41,7 +41,7 @@
         <div class="row mt-2">
             <div class="col">
                 <label for="note">Note</label>
-                <textarea class="form-control" name="note" id="note"></textarea>
+                <textarea class="form-control" name="note" id="note">{{ old('note', $client->note) }}</textarea>
                 @error('note')
                     <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror

@@ -8,6 +8,9 @@
             {{ session('warning') }}
         </div>
     @endif
+    @error('products_json')
+        <div class="alert alert-danger">{{ $message }}</div>
+    @enderror
     <form id="invoiceForm" action="{{ route('dashboard.invoices.store') }}" method="POST">
         @csrf
         <div class="row g-3 mb-3">

@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Client;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class ClientRequest extends FormRequest
 {
@@ -23,7 +25,13 @@ class ClientRequest extends FormRequest
     {
         return [
             'username' => 'required|string|max:255',
-            'email' => 'required|email|unique:clients,email',
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('clients', 'email')
+                    ->where(fn ($query) => $query->where('user_id', Auth::id()))
+                    ->ignore($this->route('client')),
+            ],
             'phone' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:255',
             'note' => 'nullable|string|max:255',

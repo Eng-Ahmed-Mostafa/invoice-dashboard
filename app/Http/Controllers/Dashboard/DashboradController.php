@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Models\Client;
 use App\Models\Invoice;
-use Illuminate\Http\Request;
+use App\Models\InvoiceItem;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 
 class DashboradController extends Controller
 {
@@ -14,15 +14,14 @@ class DashboradController extends Controller
      */
     public function index()
     {
-        $invoices = Invoice::with('invoiceItems')->cursor();
+        $invoices = Invoice::with('client')->latest()->get();
 
-        $totalProducts = $invoices->map(fn($invoice) => $invoice->invoiceItems->pluck('product_id'))->unique()->count();
+        $totalProducts = InvoiceItem::distinct()->count('product_id');
 
-        $totalCustomers = $invoices->pluck('client')->unique()->count();
+        $totalCustomers = Client::count();
 
-        $totalUsers = $invoices->pluck('client.user_id')->unique()->count();
+        $totalUsers = Client::distinct()->count('user_id');
 
-
-        return view('dashboard.dashboard' , compact('invoices', 'totalProducts','totalProducts', 'totalCustomers', 'totalUsers'));
+        return view('dashboard.dashboard', compact('invoices', 'totalProducts', 'totalCustomers', 'totalUsers'));
     }
 }

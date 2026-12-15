@@ -12,7 +12,7 @@ interface ProductInterface
     public function getAllPaginatedWithUser();
     public function getFirstFromTrashBySlug(string $slug);
     public function restoreProductBySlug(ProductRequest $request);
-    public function storeImage(UploadedFile $image);
+    public function storeImage(?UploadedFile $image);
     public function createProduct(ProductRequest $request);
     public function findProductBySlug(string $slug);
     public function removeImage(Product $product);
