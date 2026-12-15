@@ -1,69 +1,105 @@
 @extends('layouts.dashboard')
 
+@section('page-title', $client->username)
+@section('page-sub', 'Client since ' . $client->created_at?->format('j M Y'))
+
+@section('page-actions')
+    <a href="{{ route('dashboard.clients.edit', ['client' => $client->id]) }}" class="btn btn--ghost">
+        <i class="fa-solid fa-pen" aria-hidden="true"></i>
+        <span>Edit client</span>
+    </a>
+    <a href="{{ route('dashboard.invoices.create') }}" class="btn btn-primary">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        <span>New invoice</span>
+    </a>
+@endsection
+
 @section('content')
-    <h1 class="text-center fw-bold fs-1">Details Invoice</h1>
-    <hr class="my-4">
-    <h3>{{ $client->username }}</h3>
-    <p>Email: {{ $client->email }}</p>
-    <p>Phone: {{ $client->phone }}</p>
-    <p>address: {{ $client->address }}</p>
-    @if (!empty($client->note))
-        <p>note: {{ $client->note }}</p>
-    @endif
-    <p class="mb-0 fw-bold">User Details</p>
-    <ul class="list-unstyled ps-4">
-        <li>name: {{ $client->user->name }}</li>
-        <li>email: {{ $client->user->email }}</li>
-    </ul>
+    <div class="detail">
+        <section class="panel">
+            <header class="panel__head">
+                <h2 class="panel__title">Invoices</h2>
+                <span class="pager__info">{{ $invoices->count() }} total</span>
+            </header>
 
-    @if ($invoices->count() > 0)
-        <div class="table-responsive overflow-auto h-50 mt-5 rounded-4">
-            <table class="table table-hover table-warning table-striped">
-                <thead>
-                    <tr>
-                        <th scope="col">#</th>
-                        <th scope="col">Invoice Number</th>
-                        <th scope="col">Invoice date</th>
-                        <th scope="col">Due date</th>
-                        <th scope="col">Total amount</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Actions</th>
+            @if ($invoices->count() > 0)
+                <div class="table-wrap">
+                    <table class="table data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="num">#</th>
+                                <th scope="col" class="col-invoice">Invoice</th>
+                                <th scope="col" class="hide-sm">Issued</th>
+                                <th scope="col" class="hide-sm">Due</th>
+                                <th scope="col" class="amount col-amount">Amount</th>
+                                <th scope="col" class="col-status">Status</th>
+                                <th scope="col" class="actions-cell col-actions"><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($invoices as $invoice)
+                                <tr>
+                                    <th scope="row" class="num">{{ $loop->iteration }}</th>
+                                    <td class="mono">{{ $invoice->invoice_number }}</td>
+                                    <td class="mono hide-sm">{{ $invoice->invoice_date?->format('j M Y') }}</td>
+                                    <td class="mono hide-sm">{{ $invoice->due_date?->format('j M Y') }}</td>
+                                    <td class="amount">${{ number_format($invoice->total_amount, 2) }}</td>
+                                    <td class="col-status">
+                                        <span class="pill {{ $invoice->status === 'paid' ? 'pill--paid' : 'pill--unpaid' }}">{{ $invoice->status }}</span>
+                                    </td>
+                                    <td class="actions-cell">
+                                        <div class="row-actions">
+                                            <a href="{{ route('dashboard.invoices.show', $invoice->id) }}" class="btn"
+                                               title="View invoice {{ $invoice->invoice_number }}" aria-label="View invoice {{ $invoice->invoice_number }}">
+                                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <x-empty icon="fa-regular fa-file-lines" title="No invoices for this client yet"
+                    text="Create an invoice and pick this client to start billing them.">
+                    <a href="{{ route('dashboard.invoices.create') }}" class="btn btn--ghost">New invoice</a>
+                </x-empty>
+            @endif
+        </section>
 
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($invoices as $invoice)
-                        <tr>
-                            <th scope="row">{{ $loop->index + 1 }}</th>
-                            <td>{{ $invoice->invoice_number }}</td>
-                            <td>{{ $invoice->invoice_date->format('Y-m-d') }}</td>
-                            <td>{{ $invoice->due_date->format('Y-m-d') }}</td>
-                            <td>${{ $invoice->total_amount }}</td>
-                            <td>
-                                <span
-                                    class="badge {{ $invoice->status == 'unpaid' ? 'text-bg-secondary' : 'text-bg-primary' }}">
-                                    {{ $invoice->status }}
-                                </span>
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center gap-1">
-                                    <a href="{{ route('dashboard.invoices.show', $invoice->id) }}" class="btn btn-primary">
-                                        <i class="fa-solid fa-eye"></i>
-                                    </a>
-                                    {{-- <a href="{{ route('dashboard.invoices.edit', $invoice->id) }}" class="btn btn-success">
-                                    <i class="fa-solid fa-pen-to-square"></i>
-                                </a>
-                                <button type="button" class="btn btn-danger openDeleteModal"
-                                    data-url="{{ route('dashboard.invoices.destroy', $invoice->id) }}" data-bs-toggle="modal"
-                                    data-bs-target="#deleteModal">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button> --}}
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
+        <aside class="detail-side">
+            <section class="panel">
+                <header class="panel__head">
+                    <h2 class="panel__title">Contact</h2>
+                </header>
+                <div class="panel__body">
+                    <div class="detail-grid" style="grid-template-columns: 1fr">
+                        <div class="detail-item">
+                            <p class="detail-item__label">Email</p>
+                            <p class="detail-item__value">{{ $client->email ?: '-' }}</p>
+                        </div>
+                        <div class="detail-item">
+                            <p class="detail-item__label">Phone</p>
+                            <p class="detail-item__value">{{ $client->phone ?: '-' }}</p>
+                        </div>
+                        <div class="detail-item">
+                            <p class="detail-item__label">Address</p>
+                            <p class="detail-item__value">{{ $client->address ?: '-' }}</p>
+                        </div>
+                        @if (!empty($client->note))
+                            <div class="detail-item">
+                                <p class="detail-item__label">Note</p>
+                                <p class="detail-item__value">{{ $client->note }}</p>
+                            </div>
+                        @endif
+                        <div class="detail-item">
+                            <p class="detail-item__label">Owner</p>
+                            <p class="detail-item__value">{{ $client->user->name ?? '-' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
 @endsection

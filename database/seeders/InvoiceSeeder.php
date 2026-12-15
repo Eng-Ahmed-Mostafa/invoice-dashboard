@@ -38,7 +38,6 @@ class InvoiceSeeder extends Seeder
         for ($i = 0; $i < 30; $i++) {
             $invoice = Invoice::factory()->create([
                 'client_id' => $clients->random()->id,
-                'status' => fake()->randomElement(['unpaid', 'unpaid', 'paid']),
             ]);
 
             $total = 0;
@@ -56,7 +55,12 @@ class InvoiceSeeder extends Seeder
                 $total += $product->price * $quantity;
             }
 
-            $invoice->update(['total_amount' => $total]);
+            // Older invoices are mostly settled; recent ones are still open.
+            $status = $invoice->invoice_date->lt(now()->subDays(30))
+                ? (fake()->boolean(80) ? 'paid' : 'unpaid')
+                : (fake()->boolean(25) ? 'paid' : 'unpaid');
+
+            $invoice->update(['total_amount' => $total, 'status' => $status]);
         }
     }
 }

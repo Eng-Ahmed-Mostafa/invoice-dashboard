@@ -1,75 +1,79 @@
 @extends('layouts.dashboard')
 
+@section('page-title', 'Clients')
+@section('page-sub', 'The people and companies you invoice.')
+
+@section('page-actions')
+    <a href="{{ route('dashboard.clients.create') }}" class="btn btn-primary">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        <span>New client</span>
+    </a>
+@endsection
+
 @section('content')
-        <div class="table-responsive overflow-auto h-50 mt-5 rounded-4">
-            <table class="table table-hover table-warning table-striped">
+    <section class="panel">
+        <div class="table-wrap">
+            <table class="table data-table">
                 <thead>
                     <tr>
-                        <th scope="col">#</th>
-                        <th scope="col">Username</th>
-                        <th scope="col">Email</th>
-                        <th scope="col">Phone</th>
-                        <th scope="col">Addess</th>
-                        <th scope="col">User</th>
-                        <th scope="col">Actions</th>
-
+                        <th scope="col" class="num">#</th>
+                        <th scope="col" class="col-client">Client</th>
+                        <th scope="col" class="hide-sm">Email</th>
+                        <th scope="col" class="hide-sm">Phone</th>
+                        <th scope="col" class="hide-sm">Address</th>
+                        <th scope="col" class="hide-sm">Owner</th>
+                        <th scope="col" class="actions-cell col-actions"><span class="visually-hidden">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($clients as $client)
+                    @forelse ($clients as $client)
                         <tr>
-                            <th scope="row">{{ $loop->iteration + $clients->firstItem() - 1 }}</th>
-                            <td>{{ $client->username }}</td>
-                            <td>{{ $client->email }}</td>
-                            <td>{{ $client->phone }}</td>
-                            <td>{{ $client->address }}</td>
-                            <td>{{ $client->user->name }}</td>
-                            <td>
-                                <div class="d-flex align-items-center gap-1">
-                                    <a href="{{ route('dashboard.clients.show',['client' => $client->id]) }}" class="btn btn-primary"><i class="fa-solid fa-eye"></i></a>
-                                    <a href="{{ route('dashboard.clients.edit',['client' => $client->id]) }}" class="btn btn-success"><i class="fa-solid fa-pen-to-square"></i></a>
-                                    <button type="button"
-                                        class="btn btn-danger openDeleteModal"
-                                        data-id="{{ $client->id }}"
+                            <th scope="row" class="num">{{ $loop->iteration + $clients->firstItem() - 1 }}</th>
+                            <td class="name">{{ $client->username }}</td>
+                            <td class="muted hide-sm">{{ $client->email }}</td>
+                            <td class="mono hide-sm">{{ $client->phone }}</td>
+                            <td class="muted hide-sm">
+                                <span class="truncate" title="{{ $client->address }}">{{ $client->address }}</span>
+                            </td>
+                            <td class="muted hide-sm">{{ $client->user->name ?? '-' }}</td>
+                            <td class="actions-cell">
+                                <div class="row-actions">
+                                    <a href="{{ route('dashboard.clients.show', ['client' => $client->id]) }}" class="btn"
+                                       title="View {{ $client->username }}" aria-label="View {{ $client->username }}">
+                                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a href="{{ route('dashboard.clients.edit', ['client' => $client->id]) }}" class="btn"
+                                       title="Edit {{ $client->username }}" aria-label="Edit {{ $client->username }}">
+                                        <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-danger openDeleteModal"
                                         data-url="{{ route('dashboard.clients.destroy', ['client' => $client->id]) }}"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#deleteClientModal">
-                                        <i class="fa-solid fa-trash"></i>
+                                        data-title="Delete client"
+                                        data-body="Delete {{ $client->username }}? This cannot be undone from here."
+                                        title="Delete {{ $client->username }}" aria-label="Delete {{ $client->username }}">
+                                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
                                     </button>
                                 </div>
                             </td>
                         </tr>
-
-                    @endforeach
-                    
+                    @empty
+                        <tr>
+                            <td colspan="7">
+                                <x-empty icon="fa-regular fa-address-book" title="No clients yet"
+                                    text="Add your first client and you can start issuing invoices.">
+                                    <a href="{{ route('dashboard.clients.create') }}" class="btn btn--ghost">Add a client</a>
+                                </x-empty>
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
-            <!-- Delete Modal -->
-            <div class="modal" id="deleteClientModal" tabindex="-1">
-                <div class="modal-dialog">
-                    <form id="deleteClientForm"  method="POST">
-                        @csrf
-                        @method('DELETE')
-
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Delete Client</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                            </div>
-
-                            <div class="modal-body">
-                                Are you sure you want to delete this client?
-                            </div>
-
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-danger">Delete</button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            {{ $clients->links('pagination::bootstrap-5') }}
         </div>
+
+        <div class="panel__foot">
+            @include('dashboard.partials.pager', ['paginator' => $clients])
+        </div>
+    </section>
+
+    @include('dashboard.partials.delete-modal')
 @endsection

@@ -1,142 +1,126 @@
 @extends('layouts.dashboard')
 
+@section('page-title', 'Edit invoice ' . $invoice->invoice_number)
+@section('page-sub', $invoice->client->username ?? 'Deleted client')
+
 @section('content')
-    <h1 class="text-center fw-bold fs-1">Create Invoice</h1>
-    <hr class="my-4">
     @if (session('warning'))
-        <div class="alert alert-warning">
-            {{ session('warning') }}
+        <div class="flash flash--bad" role="alert">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <span>{{ session('warning') }}</span>
         </div>
     @endif
+
     @error('products_json')
-        <div class="alert alert-danger">{{ $message }}</div>
+        <div class="flash flash--bad" role="alert">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <span>{{ $message }}</span>
+        </div>
     @enderror
-    <form id="invoiceForm" action="{{ route('dashboard.invoices.update',['invoice'=>$invoice->id]) }}" method="POST">
+
+    <form id="invoiceForm" action="{{ route('dashboard.invoices.update', ['invoice' => $invoice->id]) }}" method="POST" class="panel">
         @method('PUT')
         @csrf
-        <div class="row g-3 mb-3">
-            <div class="col">
-                <label for="invoice_number">Invoice Number</label>
-                <input id="invoice_number" value="{{ old('invoice_number',$invoice->invoice_number) }}" name="invoice_number" type="text" class="form-control"
-                    placeholder="Invoice number">
-                @error('invoice_number')
-                    <p class="text-danger">{{ $message }}</p>
-                @enderror
+        <div class="panel__body form">
+            <div class="form-grid form-grid--3">
+                <x-field name="invoice_number" label="Invoice number" :value="old('invoice_number', $invoice->invoice_number)" placeholder="20260042" required />
+                <x-field name="invoice_date" type="date" label="Issued" :value="old('invoice_date', $invoice->invoice_date?->toDateString())" required />
+                <x-field name="due_date" type="date" label="Due" :value="old('due_date', $invoice->due_date?->toDateString())" required />
+                <div class="field">
+                    <label class="field__label" for="client_id">Client <span class="field__req" aria-hidden="true">*</span></label>
+                    <select class="form-select @error('client_id') is-invalid @enderror" name="client_id" id="client_id" required>
+                        <option value="">Select a client</option>
+                        @foreach ($clients as $client)
+                            <option value="{{ $client->id }}" @selected(old('client_id', $invoice->client_id) == $client->id)>{{ $client->username }}</option>
+                        @endforeach
+                    </select>
+                    @error('client_id')
+                        <p class="field__error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>{{ $message }}</span></p>
+                    @enderror
+                </div>
             </div>
-            <div class="col">
-                <label for="time">Invoice Date</label>
-                <input class="form-control" type="date" value="{{ old('invoice_date',$invoice->invoice_date->format('Y-m-d')) }}" name="invoice_date" id="">
-                @error('invoice_date')
-                    <p class="text-danger">{{ $message }}</p>
-                @enderror
+
+            <div>
+                <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
+                    <div>
+                        <p class="form-section__title">Line items</p>
+                        <p class="form-section__sub">Products come from your own catalogue only.</p>
+                    </div>
+                    <button type="button" class="btn btn--ghost" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Add product</span>
+                    </button>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="line-items">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Product</th>
+                                <th class="hide-sm">Base price</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="totals">
+                    <span class="totals__label">Total</span>
+                    <span class="totals__value">$<span id="totalAmountValue">0.00</span></span>
+                </div>
             </div>
-        </div>
-        <div class="row g-3 mb-3">
-            <div class="col">
-                <label for="time">Due Date</label>
-                <input class="form-control" type="date" value="{{ old('due_date',$invoice->due_date->format('Y-m-d')) }}" name="due_date" id="">
-                @error('due_date')
-                    <p class="text-danger">{{ $message }}</p>
-                @enderror
-            </div>
-            <div class="col">
-                <label for="time">Client</label>
-                <select class="form-control" name="client_id" id="">
-                    <option value="">Select Client</option>
-                    @foreach ($clients as $client)
-                        <option value="{{ $client->id }}" {{ $client->id == $invoice->client_id ? 'selected' : '' }}>{{ $client->username }}</option>
-                    @endforeach
-                </select>
-                @error('client_id')
-                    <p class="text-danger">{{ $message }}</p>
-                @enderror
-            </div>
-        </div>
 
-        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addProductModal">Add Product
-            +</button>
+            <input type="hidden" name="products_json" id="products_json">
 
-
-
-        {{-- Display Chooses  Products --}}
-        <div class="table-responsive mt-3">
-            <table class="table table-bordered">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Product</th>
-                        <th>Original Price</th>
-                        <th>Price</th>
-                        <th>Quantity</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="tbody">
-
-                </tbody>
-
-            </table>
-
-        </div>
-        <div class="row g-3 mb-3">
-            <div id="totalAmount" class="col">
-                Total: $<span>00</span>
+            <div class="form__actions">
+                <button type="submit" class="btn btn-primary">Save changes</button>
+                <a href="{{ route('dashboard.invoices.show', $invoice->id) }}" class="btn btn--ghost">Cancel</a>
             </div>
         </div>
-
-        <input type="hidden" name="products_json" id="products_json">
-        <button type="submit" class="btn btn-primary mt-3">Add</button>
     </form>
-    {{-- Modal Add Product --}}
-    <div class="modal fade" id="addProductModal" aria-hidden="true" aria-labelledby="exampleModalToggleLabel" tabindex="-1">
+
+    <div class="modal" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="exampleModalToggleLabel">Modal 1</h1>
+                    <h5 class="modal-title" id="addProductModalLabel">Add a product</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="" id="formAddProduct">
+                <form id="formAddProduct">
                     <div class="modal-body">
-                        <div class="row align-items-end">
-                            <div class="col">
-                                <label for="" class="form-label">Product</label>
-                                <div class="row align-items-center">
-                                    <div class="col-9">
-                                        <input list="productInput" id="productSelect" class="form-control">
-                                        <datalist id="productInput">
-                                            @foreach ($products as $product)
-                                                <option value="{{ $product->slug }}" data-list="{{ $product->id }}"
-                                                    data-price="{{ $product->price }}" data-base-quantity="{{ $product->quantity }}">
-                                            @endforeach
-                                        </datalist>
-                                    </div>
-                                    <div class="col-3">
-                                        <div id="priceDisplay" class="">$00</div>
-                                    </div>
-                                </div>
+                        <div class="form-grid">
+                            <div class="field field--full">
+                                <label class="field__label" for="productSelect">Product</label>
+                                <input list="productInput" id="productSelect" class="form-control" autocomplete="off">
+                                <datalist id="productInput">
+                                    @foreach ($products as $product)
+                                        <option value="{{ $product->title }}" data-list="{{ $product->id }}"
+                                            data-price="{{ $product->price }}" data-base-quantity="{{ $product->quantity }}">
+                                    @endforeach
+                                </datalist>
+                                <p class="field__hint" id="priceDisplay">Base price shows once you pick a product.</p>
                             </div>
-                        </div>
-                        <div class="row my-2">
-                            <div class="col-9">
-                                <label for="" class="form-label">Price</label>
-                                <input id="priceInput" type="text" class="form-control">
+                            <div class="field">
+                                <label class="field__label" for="priceInput">Price</label>
+                                <input id="priceInput" type="text" class="form-control" inputmode="decimal">
                             </div>
-                            <div class="col-3">
-                                <label for="" class="form-label">Quantity</label>
+                            <div class="field">
+                                <label class="field__label" for="quantityInput">Quantity</label>
                                 <input id="quantityInput" type="number" value="1" min="1" class="form-control">
                             </div>
-
-                        </div>
-                        <div class="row">
-                            <div class="col">
-                                <label for="" class="form-label">Description</label>
-                                <textarea id="descriptionInput" name="" id="" rows="4" class="form-control"></textarea>
+                            <div class="field field--full">
+                                <label class="field__label" for="descriptionInput">Description</label>
+                                <textarea id="descriptionInput" rows="3" class="form-control"></textarea>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-success">Add</button>
+                        <button type="submit" class="btn btn-primary">Add to invoice</button>
                     </div>
                 </form>
             </div>
@@ -144,155 +128,120 @@
     </div>
 @endsection
 
-@php
-    $selectedProducts = [];
-    foreach($invoice->invoiceItems as $item) {
-        $selectedProducts[$item->product_id] = [
-            'product_id' => $item->product_id,
-            'title' => $item->product?->title ?? 'Deleted product',
-            'basePrice' => $item->unit_price,
-            'price' => $item->unit_price,
-            'description' => $item->description,
-            'quantity' => $item->quantity,
-            'baseQuantity' => $item->product?->quantity ?? 0,
-            'oldQuantity' => ($item->product?->quantity ?? 0) + $item->quantity
-        ];
-    }
-@endphp
-
-
 @push('scripts')
     <script>
         $(document).ready(function() {
-            let selectedProducts = @json($selectedProducts);
+            let selectedProducts = @json($selectedProducts ?? []);
 
+            function closeProductModal() {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('addProductModal')).hide();
+            }
 
-            addProduct();
-            // choose product and display main price
+            // show the base price of the picked product
             $(document).on('change keyup', '#productSelect', function() {
                 let value = $(this).val();
-
-                // check if use not select any product
                 if (value === "") {
-                    $('#priceDisplay').html("$00");
+                    $('#priceDisplay').text('Base price shows once you pick a product.');
                     return;
                 }
-
                 let option = $('#productInput option[value="' + value + '"]');
-
                 let price = option.data('price');
-                let id = option.data('list');
                 let baseQuantity = option.data('base-quantity');
-
-                $('#quantityInput').attr('max',baseQuantity);
-                $('#priceDisplay').html(price ? `$${price}` : '$00');
+                $('#quantityInput').attr('max', baseQuantity);
+                $('#priceDisplay').text(price ? 'Base price $' + price : 'Base price $0.00');
             });
 
-            // add product selected to selectedProducts
             $(document).on('submit', '#formAddProduct', function(e) {
                 e.preventDefault();
 
-                let value = $('#productSelect').val()
-
+                let value = $('#productSelect').val();
                 let option = $('#productInput option[value="' + value + '"]');
-
                 let basePrice = option.data('price');
                 let id = option.data('list');
                 let baseQuantity = option.data('base-quantity');
 
-                // check if user choose product
                 if (!id) {
-                    console.log('please enter product');
                     return;
                 }
-
-                let price = $('#priceInput').val();
-                let description = $('#descriptionInput').val();
-
-                let quantity = $('#quantityInput').val();
 
                 selectedProducts[id] = {
                     product_id: id,
                     title: value,
                     basePrice: basePrice,
-                    price: price,
-                    description: description,
-                    quantity: quantity,
+                    price: $('#priceInput').val() || basePrice,
+                    description: $('#descriptionInput').val(),
+                    quantity: $('#quantityInput').val(),
                     baseQuantity: baseQuantity,
-                    oldQuantity: selectedProducts[id]?.oldQuantity ?? (Number(baseQuantity) + Number(quantity))
-                }
+                };
 
-                // reset inputs
-                $('#addProductModal').modal('hide')
-                $('#productSelect').val('')
-                $('#priceDisplay').html('$00')
-                $('#descriptionInput').val('')
-                $('#priceInput').val('')
+                closeProductModal();
+                $('#productSelect').val('');
+                $('#priceDisplay').text('Base price shows once you pick a product.');
+                $('#descriptionInput').val('');
+                $('#priceInput').val('');
+                $('#quantityInput').val('1');
 
-
-                addProduct()
-
+                renderProducts();
             });
 
-
-
-            // display product in html
-            function addProduct() {
-                calculateTotal()
-                let productTable = ''
+            function renderProducts() {
+                let rows = '';
                 for (let key in selectedProducts) {
                     let product = selectedProducts[key];
-                    productTable += `
+                    rows += `
                         <tr>
-                            <td>${key}</td>
+                            <td class="num">${Object.keys(selectedProducts).indexOf(key) + 1}</td>
                             <td>${product.title}</td>
-                            <td>${product.basePrice}</td>
-                            <td>${product.price}</td>
-                            <td><input min='1' max='${product.oldQuantity}' class='form-control quantityEditInput' type='number' value='${Number(product.quantity)}' data-id='${key}'></td>
+                            <td class="hide-sm">$${Number(product.basePrice).toFixed(2)}</td>
+                            <td>$${Number(product.price).toFixed(2)}</td>
+                            <td class="qty"><input min="1" max="${product.baseQuantity}" class="form-control quantityEditInput" type="number" value="${Number(product.quantity)}" data-id="${key}" aria-label="Quantity"></td>
                             <td>
-                                <button type='button' class='btn btn-danger removeProduct' data-id='${key}'>
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
+                                <div class="row-actions">
+                                    <button type="button" class="btn btn-danger removeProduct" data-id="${key}" aria-label="Remove product">
+                                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     `;
                 }
-                $('#tbody').html(productTable);
+
+                if (!rows) {
+                    rows = '<tr class="line-items__empty"><td colspan="6">No products on this invoice yet.</td></tr>';
+                }
+
+                $('#tbody').html(rows);
+                calculateTotal();
             }
 
-            // button to remove product from selectedProducts
-            $(document).on('click', '.removeProduct',function() {
+            $(document).on('click', '.removeProduct', function() {
+                delete selectedProducts[$(this).data('id')];
+                renderProducts();
+            });
+
+            $(document).on('change', '.quantityEditInput', function() {
                 let id = $(this).data('id');
+                selectedProducts[id].quantity = $(this).val();
+                calculateTotal();
+            });
 
-                delete selectedProducts[id];
-
-                addProduct()
-            })
-
-            // control in quantity product
-            $(document).on('change', '.quantityEditInput',function() {
-                let id = $(this).data('id');
-                let value = $(this).val();
-
-                selectedProducts[id].quantity = value;
-                calculateTotal()
-            })
-
-            // calce total Amount for all product selected
             function calculateTotal() {
                 let products = [];
                 for (let id in selectedProducts) {
                     products.push(selectedProducts[id]);
                 }
                 $('#products_json').val(JSON.stringify(products));
+
                 let total = 0;
                 for (let id in selectedProducts) {
                     let price = parseFloat(selectedProducts[id].price) || selectedProducts[id].basePrice;
                     let quantity = parseInt(selectedProducts[id].quantity);
                     total += price * quantity;
                 }
-                $('#totalAmount span').html(total.toFixed(2));
+                $('#totalAmountValue').text(total.toFixed(2));
             }
+
+            renderProducts();
         });
     </script>
 @endpush

@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Direction A · "Ledger Light"
+   Clean light SaaS admin: white surfaces on a cool grey canvas, indigo accent,
+   soft elevation, airy spacing, Inter throughout.
+   ========================================================================== */
+
+@import './base.css';
+
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-figure: 'Inter', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --fs-base: 13.5px;
+
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --sidebar-bg: #ffffff;
+  --topbar-bg: rgba(255, 255, 255, 0.86);
+
+  --ink: #0f1729;
+  --ink-2: #566274;
+  --ink-3: #8c96a6;
+
+  --line: #e9ebef;
+  --line-strong: #d7dbe2;
+
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --accent-hover: #4338ca;
+  --accent-ink: #ffffff;
+  --accent-soft: #eef0fe;
+
+  --good: #087443;
+  --good-soft: #e9f8ef;
+  --warn: #a8580a;
+  --warn-soft: #fdf3e3;
+  --danger: #b42318;
+  --danger-soft: #fdf0ee;
+
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 28px -20px rgba(16, 24, 40, 0.28);
+
+  --sidebar-w: 252px;
+  --topbar-h: 64px;
+  --page-pad: 30px;
+  --page-max: 1200px;
+  --page-gap: 22px;
+
+  --title-size: 25px;
+  --title-weight: 650;
+  --kpi-size: 34px;
+  --kpi-weight: 640;
+
+  --btn-h: 38px;
+  --btn-radius: 10px;
+  --nav-radius: 9px;
+}
+
+body.app {
+  background-image: radial-gradient(1200px 400px at 70% -10%, #fbfbff 0%, transparent 70%);
+}
+
+/* sidebar reads as a quiet white column */
+.sidebar {
+  box-shadow: 1px 0 0 rgba(15, 23, 41, 0.02);
+}
+
+.brand__mark {
+  box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.7);
+}
+
+/* topbar */
+.topbar {
+  backdrop-filter: saturate(180%) blur(12px);
+}
+
+/* page title gets a small indigo rule above it */
+.page__head {
+  padding-bottom: 4px;
+}
+
+.eyebrow {
+  color: var(--accent-strong);
+}
+
+/* KPI cards: soft tinted corner glow on the two money cards */
+.kpi--good::after,
+.kpi--warn::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+
+.kpi--good::after {
+  background: radial-gradient(circle, var(--good-soft), transparent 70%);
+}
+
+.kpi--warn::after {
+  background: radial-gradient(circle, var(--warn-soft), transparent 70%);
+}
+
+.kpi--good .kpi__value,
+.kpi--warn .kpi__value,
+.kpi--accent .kpi__value {
+  letter-spacing: -0.03em;
+}
+
+/* table: hairline rows, no vertical rules */
+.data-table thead th {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.data-table tbody tr:hover td,
+.data-table tbody tr:hover th {
+  background: #fafbff;
+}
+
+/* search sits on the canvas, not in a panel */
+.search input {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border-color: transparent;
+}
+
+.search input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* panel head is calmer */
+.panel__head {
+  padding: 15px 20px;
+}
+
+.panel__title {
+  font-size: 13.5px;
+  letter-spacing: 0;
+}
+
+/* mobile: top bar with brand + chips */
+@media (max-width: 1100px) {
+  .sidebar {
+    background: var(--surface);
+  }
+
+  .nav__item {
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .nav__item.is-active {
+    border-color: transparent;
+  }
+}

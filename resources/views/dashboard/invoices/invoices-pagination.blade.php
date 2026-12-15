@@ -1,1 +1,1 @@
-{{ $invoices->links('pagination::bootstrap-5') }}
+@include('dashboard.partials.pager', ['paginator' => $invoices])

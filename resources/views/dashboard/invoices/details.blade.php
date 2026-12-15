@@ -1,90 +1,134 @@
 @extends('layouts.dashboard')
 
-@section('content')
-    <h1 class="text-center fw-bold fs-1">Details Invoice</h1>
-    <hr class="my-4">
-    <a href="{{ route('dashboard.invoices.pdf',['invoice'=>$invoice->id]) }}"  class="btn btn-primary  mb-3" >
-        <i class="fa-solid fa-file-pdf"></i> Export PDF
+@section('page-title', 'Invoice ' . $invoice->invoice_number)
+@section('page-sub', $invoice->client->username ?? 'Deleted client')
+
+@section('page-actions')
+    <a href="{{ route('dashboard.invoices.pdf', ['invoice' => $invoice->id]) }}" class="btn btn--ghost">
+        <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+        <span>Download PDF</span>
     </a>
-    <div id="details">
-        <h3>Invoice number: {{ $invoice->invoice_number }}</h3>
-    <p>Invoice date: {{ $invoice->invoice_date->format('Y-m-d') }}</p>
-    <p>Due date: {{ $invoice->due_date->format('Y-m-d') }}</p>
-    <p>Total: ${{ $invoice->total_amount }}</p>
-    <p class="badge {{ $invoice->status == 'unpaid' ? 'text-bg-secondary' : 'text-bg-primary' }}">{{ $invoice->status }}</p>
-    <form action="{{ route('dashboard.invoices.status', $invoice->id) }}" method="POST" class="mb-3">
+    <form action="{{ route('dashboard.invoices.status', $invoice->id) }}" method="POST" class="d-inline-flex">
         @csrf
-        <button type="submit" class="btn btn-sm {{ $invoice->status === 'paid' ? 'btn-outline-secondary' : 'btn-outline-success' }}">
-            {{ $invoice->status === 'paid' ? 'Mark as unpaid' : 'Mark as paid' }}
+        <button type="submit" class="btn {{ $invoice->status === 'paid' ? 'btn-secondary' : 'btn-primary' }}">
+            <i class="fa-solid {{ $invoice->status === 'paid' ? 'fa-rotate-left' : 'fa-check' }}" aria-hidden="true"></i>
+            <span>{{ $invoice->status === 'paid' ? 'Mark as unpaid' : 'Mark as paid' }}</span>
         </button>
     </form>
-    <p class="mb-0 fw-bold">client Details</p>
-    <ul class="list-unstyled ps-4">
-        <li>name: {{ $invoice->client->username ?? 'Deleted client' }}</li>
-        <li>email: {{ $invoice->client->email }}</li>
-        <li>phone: {{ $invoice->client->phone }}</li>
-    </ul>
-    <p class="mb-0 fw-bold">Product Details</p>
-    <div class="table-responsive overflow-auto h-50 mt-5 rounded-4">
-            <table class="table table-hover table-warning table-striped">
-                <thead>
-                    <tr>
-                        <th scope="col">#</th>
-                        <th scope="col">Title</th>
-                        <th scope="col">Image</th>
-                        <th scope="col">Unit price</th>
-                        <th scope="col">Quantity</th>
-                        <th scope="col">Total price</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($invoice->invoiceItems as $product)
-                        <tr>
-                            <th scope="row">{{ $loop->index + 1 }}</th>
-                            <td>
-                                {{ $product->product->title ?? 'Deleted product' }}
-                                <br>
-                                <span class="text-secondary">{{ $product->product?->slug }}</span>
-                            </td>
-                            <td>
-                                @if ($product->product?->image)
-                                    <img class="rounded-4" src="{{ asset('storage/'.$product->product->image) }}" alt="" width="40" height="40">
-                                @endif
-                            </td>
-                            <td>${{ $product->unit_price }}</td>
-                            <td>{{ $product->quantity }}</td>
-                            <td>${{ $product->unit_price * $product->quantity }}</td>
-                        </tr>
-                    @endforeach
-                    
-                </tbody>
-            </table>
-        </div>
-    </div>
+    <a href="{{ route('dashboard.invoices.edit', $invoice->id) }}" class="btn btn--ghost">
+        <i class="fa-solid fa-pen" aria-hidden="true"></i>
+        <span>Edit</span>
+    </a>
 @endsection
 
-@push('scripts')
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script>
-        async function downloadInvoicesPDF() {
-            const table = document.querySelector('#details');
-            table.classList.add('container-fluid','py-4');
-            const canvas = await html2canvas(table, { scale: 2 });
-            table.classList.remove('container-fluid','py-4');
+@section('content')
+    <div class="detail">
+        <section class="panel">
+            <header class="panel__head">
+                <h2 class="panel__title">Line items</h2>
+                <span class="pill {{ $invoice->status === 'paid' ? 'pill--paid' : 'pill--unpaid' }}">{{ $invoice->status }}</span>
+            </header>
 
-            const imgData = canvas.toDataURL('image/png');
-            const { jsPDF } = window.jspdf;
+            <div class="table-wrap">
+                <table class="table data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="num">#</th>
+                            <th scope="col" class="hide-sm"></th>
+                            <th scope="col">Product</th>
+                            <th scope="col" class="amount hide-sm">Unit price</th>
+                            <th scope="col" class="amount hide-sm">Qty</th>
+                            <th scope="col" class="amount col-amount">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($invoice->invoiceItems as $item)
+                            <tr>
+                                <th scope="row" class="num">{{ $loop->iteration }}</th>
+                                <td class="hide-sm">
+                                    @if ($item->product?->image)
+                                        <img class="thumb" src="{{ asset('storage/' . $item->product->image) }}" alt="">
+                                    @else
+                                        <span class="thumb thumb--empty" aria-hidden="true"><i class="fa-regular fa-image"></i></span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <span class="name d-block">{{ $item->product->title ?? 'Deleted product' }}</span>
+                                    @if ($item->description)
+                                        <span class="mono">{{ $item->description }}</span>
+                                    @endif
+                                </td>
+                                <td class="amount hide-sm">${{ number_format($item->unit_price, 2) }}</td>
+                                <td class="amount hide-sm">{{ $item->quantity }}</td>
+                                <td class="amount">${{ number_format($item->unit_price * $item->quantity, 2) }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6">
+                                    <x-empty icon="fa-regular fa-file-lines" title="This invoice has no line items" />
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
 
-            const pdf = new jsPDF('p', 'pt', 'a4');
+            <div class="panel__foot">
+                <div class="detail-total" style="margin:0;padding-top:0;border-top:0">
+                    <span>Total due</span>
+                    <strong>${{ number_format($invoice->total_amount, 2) }}</strong>
+                </div>
+            </div>
+        </section>
 
-            const imgProps = pdf.getImageProperties(imgData);
-            const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+        <aside class="detail-side">
+            <section class="panel">
+                <header class="panel__head">
+                    <h2 class="panel__title">Invoice</h2>
+                </header>
+                <div class="panel__body">
+                    <div class="detail-grid" style="grid-template-columns: 1fr">
+                        <div class="detail-item">
+                            <p class="detail-item__label">Number</p>
+                            <p class="detail-item__value mono">{{ $invoice->invoice_number }}</p>
+                        </div>
+                        <div class="detail-item">
+                            <p class="detail-item__label">Issued</p>
+                            <p class="detail-item__value">{{ $invoice->invoice_date?->format('j M Y') }}</p>
+                        </div>
+                        <div class="detail-item">
+                            <p class="detail-item__label">Due</p>
+                            <p class="detail-item__value">{{ $invoice->due_date?->format('j M Y') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-            pdf.save('invoices.pdf');
-        }
-    </script>
-
-@endpush
+            <section class="panel">
+                <header class="panel__head">
+                    <h2 class="panel__title">Client</h2>
+                </header>
+                <div class="panel__body">
+                    <div class="detail-grid" style="grid-template-columns: 1fr">
+                        <div class="detail-item">
+                            <p class="detail-item__label">Name</p>
+                            <p class="detail-item__value">{{ $invoice->client->username ?? 'Deleted client' }}</p>
+                        </div>
+                        <div class="detail-item">
+                            <p class="detail-item__label">Email</p>
+                            <p class="detail-item__value">{{ $invoice->client->email ?? '-' }}</p>
+                        </div>
+                        <div class="detail-item">
+                            <p class="detail-item__label">Phone</p>
+                            <p class="detail-item__value">{{ $invoice->client->phone ?? '-' }}</p>
+                        </div>
+                        <div class="detail-item">
+                            <p class="detail-item__label">Address</p>
+                            <p class="detail-item__value">{{ $invoice->client->address ?? '-' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+@endsection

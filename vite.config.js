@@ -7,6 +7,7 @@ export default defineConfig({
             input: [
                 'resources/sass/app.scss',
                 'resources/css/app.css',
+                'resources/css/designs/a.css',
                 'resources/js/app.js',
             ],
             refresh: true,

@@ -1,42 +1,55 @@
+@forelse ($invoices as $invoice)
+    <tr>
+        <th scope="row" class="num">{{ $loop->iteration + $invoices->firstItem() - 1 }}</th>
+        <td class="mono">
+            {{ $invoice->invoice_number }}<span class="status-dot {{ $invoice->status === 'paid' ? 'status-dot--paid' : 'status-dot--unpaid' }}" aria-hidden="true"></span>
+        </td>
+        <td class="name">{{ $invoice->client->username ?? 'Deleted client' }}</td>
+        <td class="muted hide-sm">
+            <span class="truncate" title="{{ $invoice->client->address ?? '' }}">{{ $invoice->client->address ?? '-' }}</span>
+        </td>
+        <td class="mono hide-sm">{{ $invoice->invoice_date?->format('j M Y') }}</td>
+        <td class="mono hide-sm">{{ $invoice->due_date?->format('j M Y') }}</td>
+        <td class="amount">${{ number_format($invoice->total_amount, 2) }}</td>
+        <td class="col-status">
+            <span class="pill {{ $invoice->status === 'paid' ? 'pill--paid' : 'pill--unpaid' }}">{{ $invoice->status }}</span>
+        </td>
+        <td class="actions-cell">
+            <div class="row-actions">
+                <a href="{{ route('dashboard.invoices.show', $invoice->id) }}" class="btn"
+                   title="View invoice {{ $invoice->invoice_number }}" aria-label="View invoice {{ $invoice->invoice_number }}">
+                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                </a>
+                <a href="{{ route('dashboard.invoices.edit', $invoice->id) }}" class="btn"
+                   title="Edit invoice {{ $invoice->invoice_number }}" aria-label="Edit invoice {{ $invoice->invoice_number }}">
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                </a>
 
-    @foreach ($invoices as $invoice)
-        <tr>
-            <th scope="row">{{ $loop->iteration + $invoices->firstItem() - 1 }}</th>
-            <td>{{ $invoice->invoice_number }}</td>
-            <td>{{ $invoice->client->username }}</td>
-            <td>{{ $invoice->client->address }}</td>
-            <td>{{ $invoice->invoice_date->format('Y-m-d') }}</td>
-            <td>{{ $invoice->due_date->format('Y-m-d') }}</td>
-            <td>${{ $invoice->total_amount }}</td>
-            <td>
-                <span class="badge {{ $invoice->status == 'unpaid' ? 'text-bg-secondary' : 'text-bg-primary' }}">
-                    {{ $invoice->status }}
-                </span>
-            </td>
-            <td>
-                <div class="d-flex align-items-center gap-1">
-                    <a href="{{ route('dashboard.invoices.show', $invoice->id) }}" class="btn btn-primary">
-                        <i class="fa-solid fa-eye"></i>
-                    </a>
-                    <a href="{{ route('dashboard.invoices.edit', $invoice->id) }}" class="btn btn-success">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </a>
-                    
-                    <form action="{{ route('dashboard.invoices.status', $invoice->id) }}" method="POST">
-                        @csrf
-                        <button type="submit"
-                            class="btn {{ $invoice->status === 'paid' ? 'btn-secondary' : 'btn-success' }}"
-                            title="{{ $invoice->status === 'paid' ? 'Mark as unpaid' : 'Mark as paid' }}">
-                            <i class="fa-solid {{ $invoice->status === 'paid' ? 'fa-rotate-left' : 'fa-check' }}"></i>
-                        </button>
-                    </form>
-
-                    <button type="button" class="btn btn-danger openDeleteModal"
-                        data-url="{{ route('dashboard.invoices.destroy', $invoice->id) }}"
-                        data-bs-toggle="modal" data-bs-target="#deleteModal">
-                        <i class="fa-solid fa-trash"></i>
+                <form action="{{ route('dashboard.invoices.status', $invoice->id) }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        class="btn {{ $invoice->status === 'paid' ? 'btn-danger' : 'btn-success' }}"
+                        title="{{ $invoice->status === 'paid' ? 'Mark as unpaid' : 'Mark as paid' }}"
+                        aria-label="{{ $invoice->status === 'paid' ? 'Mark invoice ' . $invoice->invoice_number . ' as unpaid' : 'Mark invoice ' . $invoice->invoice_number . ' as paid' }}">
+                        <i class="fa-solid {{ $invoice->status === 'paid' ? 'fa-rotate-left' : 'fa-check' }}" aria-hidden="true"></i>
                     </button>
-                </div>
-            </td>
-        </tr>
-    @endforeach
+                </form>
+
+                <button type="button" class="btn btn-danger openDeleteModal"
+                    data-url="{{ route('dashboard.invoices.destroy', $invoice->id) }}"
+                    title="Delete invoice {{ $invoice->invoice_number }}"
+                    aria-label="Delete invoice {{ $invoice->invoice_number }}">
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                </button>
+            </div>
+        </td>
+    </tr>
+@empty
+    <tr>
+        <td colspan="9" class="empty">
+            <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+            <br>
+            No invoices match that search.
+        </td>
+    </tr>
+@endforelse
