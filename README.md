@@ -32,6 +32,7 @@ npm install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate --seed
+php artisan storage:link   # product images are stored on the public disk
 npm run dev
 php artisan serve
 ```
