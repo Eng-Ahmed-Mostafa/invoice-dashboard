@@ -26,9 +26,12 @@ class InvoiceRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
+            // A number only has to be unique inside the signed-in user's invoices.
             'invoice_number' => [
                 'required',
-                Rule::unique('invoices', 'invoice_number')->ignore($this->route('invoice')),
+                Rule::unique('invoices', 'invoice_number')
+                    ->where('user_id', Auth::id())
+                    ->ignore($this->route('invoice')),
             ],
             'invoice_date' => ['required', 'date'],
             'due_date' => ['required', 'date', 'after_or_equal:invoice_date'],

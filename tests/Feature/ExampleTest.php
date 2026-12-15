@@ -14,6 +14,7 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        // The root route is a redirect to the dashboard.
+        $response->assertRedirect(route('dashboard.index'));
     }
 }

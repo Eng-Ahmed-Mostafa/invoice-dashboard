@@ -48,6 +48,7 @@ class InvoiceRepository implements InvoiceInterface
             $total_amount = $this->calcTotalAmount($items);
 
             $invoice = Invoice::create([
+                'user_id' => Auth::id(),
                 'invoice_number' => $request->invoice_number,
                 'invoice_date' => $request->invoice_date,
                 'due_date' => $request->due_date,
@@ -109,6 +110,7 @@ class InvoiceRepository implements InvoiceInterface
             $total_amount = $this->calcTotalAmount($items);
 
             $invoice->update([
+                'user_id' => Auth::id(),
                 'invoice_number' => $request->invoice_number,
                 'invoice_date' => $request->invoice_date,
                 'due_date' => $request->due_date,

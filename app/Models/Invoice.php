@@ -11,6 +11,7 @@ class Invoice extends Model
 {
     use SoftDeletes, HasFactory;
     protected $fillable = [
+        'user_id',
         'invoice_number',
         'invoice_date',
         'due_date',
@@ -18,6 +19,23 @@ class Invoice extends Model
         'status',
         'client_id',
     ];
+
+    /**
+     * An invoice always belongs to the owner of its client.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Invoice $invoice) {
+            if (! $invoice->user_id && $invoice->client_id) {
+                $invoice->user_id = Client::whereKey($invoice->client_id)->value('user_id');
+            }
+        });
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     protected $casts = [
         'invoice_date' => 'date',
