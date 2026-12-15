@@ -22,7 +22,8 @@ class InvoiceRepository implements InvoiceInterface
                         ->orWhereRelation('client', 'username', 'like', "%{$query}%");
                 });
             })
-            ->with(['client', 'invoiceItems']);
+            ->with(['client', 'invoiceItems'])
+            ->orderByDesc('id');
     }
 
     public function calcTotalAmount(array $items)
