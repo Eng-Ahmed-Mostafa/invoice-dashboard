@@ -2,7 +2,7 @@
     <tr>
         <th scope="row" class="num">{{ $loop->iteration + $invoices->firstItem() - 1 }}</th>
         <td class="mono cell-primary">
-            {{ $invoice->invoice_number }}<span class="status-dot {{ $invoice->status === 'paid' ? 'status-dot--paid' : 'status-dot--unpaid' }}" aria-hidden="true"></span>
+            {{ $invoice->invoice_number }}<span class="status-dot {{ $invoice->status === 'paid' ? 'status-dot--paid' : 'status-dot--unpaid' }}" aria-hidden="true"></span><span class="visually-hidden">{{ $invoice->status }}</span>
         </td>
         <td class="name cell-secondary">{{ $invoice->client->username ?? 'Deleted client' }}</td>
         <td class="muted hide-sm">
@@ -46,10 +46,18 @@
     </tr>
 @empty
     <tr>
-        <td colspan="9" class="empty">
-            <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
-            <br>
-            No invoices match that search.
+        <td colspan="9">
+            @if (filled(request('query')))
+                <x-empty icon="fa-regular fa-file-lines" title="No invoices match that search"
+                    text="Try a different invoice number, or part of the client name.">
+                    <a href="{{ route('dashboard.invoices.index') }}" class="btn btn--ghost">Clear the search</a>
+                </x-empty>
+            @else
+                <x-empty icon="fa-regular fa-file-lines" title="No invoices yet"
+                    text="Create your first invoice and it will show up here.">
+                    <a href="{{ route('dashboard.invoices.create') }}" class="btn btn--ghost">New invoice</a>
+                </x-empty>
+            @endif
         </td>
     </tr>
 @endforelse

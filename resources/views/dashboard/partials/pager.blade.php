@@ -27,5 +27,7 @@
         </div>
     </nav>
 @else
-    <p class="pager__info">Showing {{ $paginator->count() }} of {{ $paginator->total() }}</p>
+    @if ($paginator->total() > 0)
+        <p class="pager__info">Showing {{ $paginator->count() }} of {{ $paginator->total() }}</p>
+    @endif
 @endif
