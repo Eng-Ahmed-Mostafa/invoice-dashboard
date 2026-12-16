@@ -31,6 +31,22 @@ class InvoiceRepository implements InvoiceInterface
             ->orderByDesc('id');
     }
 
+    /**
+     * The price a line was entered at. The invoice form lets the price be edited
+     * and adds that edited price up on screen, so it is the number that has to be
+     * stored; the catalogue price is only the fallback when the field is empty.
+     */
+    public function linePrice(array $item, Product $product): float
+    {
+        $price = $item['price'] ?? null;
+
+        if ($price === null || $price === '' || ! is_numeric($price)) {
+            return (float) $product->price;
+        }
+
+        return (float) $price;
+    }
+
     public function calcTotalAmount(array $items)
     {
         $total_amount = 0;
@@ -43,7 +59,7 @@ class InvoiceRepository implements InvoiceInterface
                 ]);
             }
 
-            $total_amount += $product->price * $item['quantity'];
+            $total_amount += $this->linePrice($item, $product) * $item['quantity'];
         }
         return $total_amount;
     }
@@ -77,7 +93,7 @@ class InvoiceRepository implements InvoiceInterface
                 'product_id' => $item['product_id'],
                 'quantity' => $item['quantity'],
                 'description' => $item['description'] ?? $product->description,
-                'unit_price' => $product->price,
+                'unit_price' => $this->linePrice($item, $product),
             ]);
 
             $product->quantity -= $item['quantity'];
