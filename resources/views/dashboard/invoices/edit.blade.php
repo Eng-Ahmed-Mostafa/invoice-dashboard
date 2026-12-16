@@ -92,6 +92,12 @@
                 </div>
                 <form id="formAddProduct">
                     <div class="modal-body">
+                        @if ($products->isEmpty())
+                            <x-empty icon="fa-regular fa-image" title="No products yet"
+                                text="An invoice line comes from your product catalogue, and it is empty.">
+                                <a href="{{ route('dashboard.products.create') }}" class="btn btn--ghost">Add a product</a>
+                            </x-empty>
+                        @else
                         <div class="form-grid">
                             <div class="field field--full">
                                 <label class="field__label" for="productSelect">Product</label>
@@ -116,11 +122,18 @@
                                 <label class="field__label" for="descriptionInput">Description</label>
                                 <textarea id="descriptionInput" rows="3" class="form-control"></textarea>
                             </div>
+                            <p class="field__error d-none" id="productPickerError" role="alert">
+                                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                                <span></span>
+                            </p>
                         </div>
+                        @endif
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Add to invoice</button>
+                        @unless ($products->isEmpty())
+                            <button type="submit" class="btn btn-primary">Add to invoice</button>
+                        @endunless
                     </div>
                 </form>
             </div>
@@ -133,6 +146,30 @@
         $(document).ready(function() {
             let selectedProducts = @json($selectedProducts ?? []);
 
+            // Money is grouped the way the rest of the app prints it ($1,281.48), so the
+            // total on the form matches the total on the invoice it saves.
+            const amount = (value) => Number(value || 0).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            });
+            const money = (value) => '$' + amount(value);
+            const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+            }[c]));
+
+            function showProductError(message) {
+                $('#productPickerError span').text(message);
+                $('#productPickerError').removeClass('d-none');
+            }
+
+            function clearProductError() {
+                $('#productPickerError').addClass('d-none');
+            }
+
             function closeProductModal() {
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('addProductModal')).hide();
             }
@@ -140,6 +177,7 @@
             // show the base price of the picked product
             $(document).on('change keyup', '#productSelect', function() {
                 let value = $(this).val();
+                clearProductError();
                 if (value === "") {
                     $('#priceDisplay').text('Base price shows once you pick a product.');
                     return;
@@ -147,8 +185,16 @@
                 let option = $('#productInput option[value="' + value + '"]');
                 let price = option.data('price');
                 let baseQuantity = option.data('base-quantity');
+
+                // Text that does not match a product is not a product yet; do not
+                // pretend its base price is zero.
+                if (price === undefined) {
+                    $('#priceDisplay').text('Base price shows once you pick a product.');
+                    return;
+                }
+
                 $('#quantityInput').attr('max', baseQuantity);
-                $('#priceDisplay').text(price ? 'Base price $' + price : 'Base price $0.00');
+                $('#priceDisplay').text('Base price ' + money(price));
             });
 
             $(document).on('submit', '#formAddProduct', function(e) {
@@ -161,8 +207,16 @@
                 let baseQuantity = option.data('base-quantity');
 
                 if (!id) {
+                    showProductError('Pick a product from the list: start typing its name and choose it from the suggestions.');
                     return;
                 }
+
+                if (baseQuantity !== undefined && Number($('#quantityInput').val()) > Number(baseQuantity)) {
+                    showProductError('Only ' + baseQuantity + ' of ' + value + ' in stock.');
+                    return;
+                }
+
+                clearProductError();
 
                 selectedProducts[id] = {
                     product_id: id,
@@ -191,9 +245,9 @@
                     rows += `
                         <tr>
                             <td class="num">${Object.keys(selectedProducts).indexOf(key) + 1}</td>
-                            <td>${product.title}</td>
-                            <td class="hide-sm">$${Number(product.basePrice).toFixed(2)}</td>
-                            <td>$${Number(product.price).toFixed(2)}</td>
+                            <td>${escapeHtml(product.title)}</td>
+                            <td class="hide-sm">${money(product.basePrice)}</td>
+                            <td>${money(product.price)}</td>
                             <td class="qty"><input min="1" max="${product.baseQuantity}" class="form-control quantityEditInput" type="number" value="${Number(product.quantity)}" data-id="${key}" aria-label="Quantity"></td>
                             <td>
                                 <div class="row-actions">
@@ -238,7 +292,7 @@
                     let quantity = parseInt(selectedProducts[id].quantity);
                     total += price * quantity;
                 }
-                $('#totalAmountValue').text(total.toFixed(2));
+                $('#totalAmountValue').text(amount(total));
             }
 
             renderProducts();
