@@ -55,11 +55,14 @@ class InvoiceController extends Controller
         $clients = $this->clientRepository->getAllClients();
         $products = $this->productRepository->getAllProducts();
 
+        // A save the rules refused comes back here with the lines that were on the form.
+        $selectedProducts = $this->pickedProducts();
+
         if ($request->ajax()) {
             return view('dashboard.invoices.data', compact('products'))->render();
         }
 
-        return view('dashboard.invoices.create', compact('products', 'clients'));
+        return view('dashboard.invoices.create', compact('products', 'clients', 'selectedProducts'));
     }
 
     /**
@@ -96,21 +99,27 @@ class InvoiceController extends Controller
         $invoice = $this->invoiceRepository->getInvoiceByIdWithItems($id);
 
         // The line-item table is drawn by the form script, so hand it the invoice's
-        // existing lines. The stock ceiling adds this line's own quantity back, because
-        // saving restores the old quantities before it validates the new ones.
-        $selectedProducts = $invoice->invoiceItems->loadMissing('product')->mapWithKeys(function ($item) {
-            $stock = $item->product?->quantity ?? 0;
+        // existing lines. A save the rules refused wins, because those are the lines
+        // the user was working on. The stock ceiling adds this line's own quantity
+        // back, because saving restores the old quantities before it validates the
+        // new ones.
+        $selectedProducts = $this->pickedProducts();
 
-            return [$item->product_id => [
-                'product_id' => $item->product_id,
-                'title' => $item->product?->title ?? 'Product #' . $item->product_id,
-                'basePrice' => $item->product?->price ?? $item->unit_price,
-                'price' => $item->unit_price,
-                'description' => $item->description ?? '',
-                'quantity' => $item->quantity,
-                'baseQuantity' => $stock + $item->quantity,
-            ]];
-        });
+        if ($selectedProducts === []) {
+            $selectedProducts = $invoice->invoiceItems->loadMissing('product')->mapWithKeys(function ($item) {
+                $stock = $item->product?->quantity ?? 0;
+
+                return [$item->product_id => [
+                    'product_id' => $item->product_id,
+                    'title' => $item->product?->title ?? 'Product #' . $item->product_id,
+                    'basePrice' => $item->product?->price ?? $item->unit_price,
+                    'price' => $item->unit_price,
+                    'description' => $item->description ?? '',
+                    'quantity' => $item->quantity,
+                    'baseQuantity' => $stock + $item->quantity,
+                ]];
+            });
+        }
 
         return view('dashboard.invoices.edit', compact('invoice', 'clients', 'products', 'selectedProducts'));
     }
@@ -126,6 +135,51 @@ class InvoiceController extends Controller
         $this->invoiceRepository->updateInvoice($request, $id, $items);
 
         return redirect()->route('dashboard.invoices.index');
+    }
+
+    /**
+     * The lines the invoice form should draw when a save comes back refused.
+     *
+     * The picked products live only in the form's script, so a failed save used to
+     * redraw an empty invoice and every line the user had picked was gone. Laravel
+     * hands the posted lines back in products_json; this puts them in the shape the
+     * script expects, keyed by product so one product is never drawn twice.
+     */
+    private function pickedProducts(): array
+    {
+        $json = old('products_json');
+
+        if (! is_string($json) || $json === '') {
+            return [];
+        }
+
+        $items = json_decode($json, true);
+
+        if (! is_array($items)) {
+            return [];
+        }
+
+        $picked = [];
+
+        foreach ($items as $item) {
+            if (! is_array($item) || empty($item['product_id'])) {
+                continue;
+            }
+
+            $price = $item['price'] ?? $item['basePrice'] ?? 0;
+
+            $picked[$item['product_id']] = [
+                'product_id' => $item['product_id'],
+                'title' => $item['title'] ?? 'Product #' . $item['product_id'],
+                'basePrice' => $item['basePrice'] ?? $price,
+                'price' => $price,
+                'description' => $item['description'] ?? '',
+                'quantity' => $item['quantity'] ?? 1,
+                'baseQuantity' => $item['baseQuantity'] ?? 0,
+            ];
+        }
+
+        return $picked;
     }
 
     /**
