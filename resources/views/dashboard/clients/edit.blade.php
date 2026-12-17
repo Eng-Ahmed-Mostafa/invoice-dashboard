@@ -13,6 +13,7 @@
                 <x-field name="email" type="email" label="Email" :value="$client->email" placeholder="billing@acme.com" />
                 <x-field name="phone" label="Phone" :value="$client->phone" placeholder="+20 100 000 0000" />
                 <x-field name="address" label="Address" :value="$client->address" placeholder="Street, city, country" />
+                <x-field name="payment_terms" type="number" label="Payment terms (days)" :value="$client->payment_terms" hint="Added to the issue date to fill the due date on a new invoice." />
                 <x-field name="note" type="textarea" label="Note" :value="$client->note" full />
             </div>
 

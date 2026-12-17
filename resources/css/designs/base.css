@@ -838,6 +838,13 @@ body.app ::selection {
   border-color: transparent;
 }
 
+/* Unpaid and past its due date: the money is late, not merely outstanding. */
+.pill--overdue {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: transparent;
+}
+
 /* ---------- toolbar + fields ---------- */
 
 .toolbar {

@@ -15,7 +15,15 @@ class Client extends Model
         'phone',
         'address',
         'note',
+        'payment_terms',
         'user_id'
+    ];
+
+    /**
+     * How many days this client gets to pay; the invoice form starts from it.
+     */
+    protected $casts = [
+        'payment_terms' => 'integer',
     ];
 
     public function user(){

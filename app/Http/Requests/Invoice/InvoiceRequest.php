@@ -42,11 +42,8 @@ class InvoiceRequest extends FormRequest
             ],
         ];
 
-        // A new invoice cannot be backdated, but an existing one may be edited
-        // without having to move its date forward.
-        if ($this->isMethod('post')) {
-            $rules['invoice_date'][] = 'after_or_equal:today';
-        }
+        // The issue date may be in the past: an invoice is often written up after
+        // it went out. The due date still cannot come before it.
 
         return $rules;
     }

@@ -26,7 +26,7 @@
         <section class="panel">
             <header class="panel__head">
                 <h2 class="panel__title">Line items</h2>
-                <span class="pill {{ $invoice->status === 'paid' ? 'pill--paid' : 'pill--unpaid' }}">{{ $invoice->status }}</span>
+                <span class="pill pill--{{ $invoice->statusLabel() }}">{{ $invoice->statusLabel() }}</span>
             </header>
 
             <div class="table-wrap">

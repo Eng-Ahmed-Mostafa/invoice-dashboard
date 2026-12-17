@@ -12,7 +12,7 @@
         <td class="mono hide-sm">{{ $invoice->due_date?->format('j M Y') }}</td>
         <td class="amount">${{ number_format($invoice->total_amount, 2) }}</td>
         <td class="col-status">
-            <span class="pill {{ $invoice->status === 'paid' ? 'pill--paid' : 'pill--unpaid' }}">{{ $invoice->status }}</span>
+            <span class="pill pill--{{ $invoice->statusLabel() }}">{{ $invoice->statusLabel() }}</span>
         </td>
         <td class="actions-cell">
             <div class="row-actions">

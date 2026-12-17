@@ -35,6 +35,8 @@ class ClientRequest extends FormRequest
             'phone' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:255',
             'note' => 'nullable|string|max:255',
+            // Days the client gets to pay; the invoice form adds them to the issue date.
+            'payment_terms' => 'nullable|integer|min:0|max:365',
         ];
     }
 }

@@ -95,13 +95,13 @@ class InvoiceFormKeepsPickedProductsTest extends TestCase
             ->post(
             route('dashboard.invoices.store'),
             $this->payload($client, $this->lines([[$lamp, 3], [$desk, 1]]), [
-                // a new invoice cannot be backdated, so this save is refused
-                'invoice_date' => now()->subDays(2)->toDateString(),
+                // the due date cannot come before the issue date, so this save is refused
+                'due_date' => now()->subDay()->toDateString(),
             ])
         );
 
         $form->assertOk();
-        $form->assertSee('must be a date after or equal to today');
+        $form->assertSee('must be a date after or equal to invoice date');
         $form->assertSee('Lamp');
         $form->assertSee('Desk');
         $form->assertSee('"quantity":"3"', false);

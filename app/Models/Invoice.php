@@ -70,6 +70,28 @@ class Invoice extends Model
     //     return $this->total_amount;
     // }
 
+    /**
+     * An invoice is overdue once it is unpaid and its due date has gone by.
+     */
+    public function isOverdue(): bool
+    {
+        return $this->status !== 'paid'
+            && $this->due_date !== null
+            && $this->due_date->lt(today());
+    }
+
+    /**
+     * The word to print for the status: paid, overdue or unpaid.
+     */
+    public function statusLabel(): string
+    {
+        if ($this->status === 'paid') {
+            return 'paid';
+        }
+
+        return $this->isOverdue() ? 'overdue' : 'unpaid';
+    }
+
     public function invoiceItems()
     {
         return $this->hasMany(InvoiceItem::class);

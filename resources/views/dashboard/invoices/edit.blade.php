@@ -31,7 +31,7 @@
                     <select class="form-select @error('client_id') is-invalid @enderror" name="client_id" id="client_id" required>
                         <option value="">Select a client</option>
                         @foreach ($clients as $client)
-                            <option value="{{ $client->id }}" @selected(old('client_id', $invoice->client_id) == $client->id)>{{ $client->username }}</option>
+                            <option value="{{ $client->id }}" @selected(old('client_id', $invoice->client_id) == $client->id) data-terms="{{ $client->payment_terms }}">{{ $client->username }}</option>
                         @endforeach
                     </select>
                     @error('client_id')
@@ -294,6 +294,32 @@
                 }
                 $('#totalAmountValue').text(amount(total));
             }
+
+            // The due date is the issue date plus the client's payment terms, filled
+            // in for him. Once he types his own due date, nothing here moves it again.
+            let dueOverridden = false;
+            const terms = () => {
+                let value = $('#client_id option:selected').data('terms');
+                return value === undefined || value === '' ? 30 : Number(value);
+            };
+            const addDays = (value, days) => {
+                let date = new Date(value + 'T00:00:00');
+                if (isNaN(date.getTime())) return '';
+                date.setDate(date.getDate() + days);
+                return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+            };
+            function syncDueDate() {
+                if (dueOverridden) return;
+                let issue = $('#invoice_date').val();
+                if (!issue) return;
+                $('#due_date').val(addDays(issue, terms()));
+            }
+            $(document).on('change', '#invoice_date, #client_id', syncDueDate);
+            $(document).on('change input', '#due_date', function() {
+                dueOverridden = true;
+            });
+            // An invoice that already carries its own due date keeps it.
+            dueOverridden = !!$('#due_date').val() && $('#due_date').val() !== addDays($('#invoice_date').val(), terms());
 
             renderProducts();
         });

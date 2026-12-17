@@ -26,6 +26,7 @@ class ClientRepository implements ClientInterface
             'phone' => $request->phone,
             'address' => $request->address,
             'note' => $request->note,
+            'payment_terms' => $request->payment_terms ?? 30,
             'user_id' => Auth::id()
         ]);
     }
@@ -44,6 +45,7 @@ class ClientRepository implements ClientInterface
             'phone' => $request->phone,
             'address' => $request->address,
             'note' => $request->note,
+            'payment_terms' => $request->payment_terms ?? $client->payment_terms,
         ]);
     }
 
