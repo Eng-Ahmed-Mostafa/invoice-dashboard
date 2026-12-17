@@ -16,14 +16,18 @@ class InvoiceRepository implements InvoiceInterface
     public function invoiceQuery($query)
     {
         // A % or _ the user types is a character they are looking for, not a SQL wildcard.
-        $term = '%' . addcslashes((string) $query, '\\%_') . '%';
+        //
+        // The escape character is ! and not \ because MySQL and MariaDB read a backslash
+        // inside a string literal as an escape, so ESCAPE '\' is a syntax error there and
+        // every search came back as a 500. ! means the same thing to every driver.
+        $term = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], (string) $query) . '%';
 
         return Invoice::query()->whereRelation('client.user', 'id', Auth::id())
             ->when(filled($query), function ($q) use ($term) {
                 $q->where(function ($search) use ($term) {
-                    $search->whereRaw("invoice_number like ? escape '\\'", [$term])
+                    $search->whereRaw("invoice_number like ? escape '!'", [$term])
                         ->orWhereHas('client', function ($client) use ($term) {
-                            $client->whereRaw("username like ? escape '\\'", [$term]);
+                            $client->whereRaw("username like ? escape '!'", [$term]);
                         });
                 });
             })

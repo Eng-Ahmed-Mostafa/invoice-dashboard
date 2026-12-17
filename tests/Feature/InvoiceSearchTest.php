@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -135,5 +136,43 @@ class InvoiceSearchTest extends TestCase
             ->get(route('dashboard.invoices.index', ['query' => 'Bosco']))
             ->assertOk()
             ->assertSee('value="Bosco"', false);
+    }
+
+    public function test_an_exclamation_mark_is_searched_for_literally(): void
+    {
+        $user = $this->makeUser('search-bang@example.com');
+        $bang = $this->makeClient($user, 'Wow! Ltd');
+        $plain = $this->makeClient($user, 'Wow Ltd');
+
+        $this->makeInvoice($user, $bang, '20263001');
+        $this->makeInvoice($user, $plain, '20263002');
+
+        $this->assertSame(['20263001'], $this->search($user, 'Wow! Ltd'));
+        $this->assertSame(['20263002'], $this->search($user, 'Wow Ltd'));
+    }
+
+    /**
+     * MySQL and MariaDB read a backslash inside a string literal as an escape, so a
+     * LIKE ... ESCAPE '\' clause is a syntax error there and the whole search 500s.
+     * The tests run on SQLite, which accepts it, so this is what catches it.
+     */
+    public function test_the_search_sql_escapes_with_a_character_every_driver_reads_the_same_way(): void
+    {
+        $user = $this->makeUser('search-escape@example.com');
+        $this->makeInvoice($user, $this->makeClient($user, 'Bosco Ltd'), '20262016');
+
+        $queries = [];
+
+        DB::listen(function ($query) use (&$queries) {
+            $queries[] = $query->sql;
+        });
+
+        $this->search($user, 'Bosco');
+
+        $likeSql = collect($queries)->first(fn ($sql) => stripos($sql, ' like ') !== false);
+
+        $this->assertNotNull($likeSql, 'The search never reached the database.');
+        $this->assertStringNotContainsString('\\', $likeSql);
+        $this->assertStringContainsString("escape '!'", $likeSql);
     }
 }
