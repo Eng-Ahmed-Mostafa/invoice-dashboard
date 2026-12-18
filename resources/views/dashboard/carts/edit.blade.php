@@ -36,7 +36,7 @@
                         <option value="{{ $product->id }}" {{ $cart->products->contains($product->id) ? 'selected' : '' }}>{{ $product->slug }} : ${{ $product->price }}</option>
                     @endforeach
                 </select>
-                @error('products')
+                @error('product')
                     <p class="text-danger">{{ $message }}</p>
                 @enderror
             </div>

@@ -11,13 +11,6 @@
         </div>
     @endif
 
-    @error('products_json')
-        <div class="flash flash--bad" role="alert">
-            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-            <span>{{ $message }}</span>
-        </div>
-    @enderror
-
     <form id="invoiceForm" action="{{ route('dashboard.invoices.update', ['invoice' => $invoice->id]) }}" method="POST" class="panel">
         @method('PUT')
         @csrf
@@ -28,14 +21,14 @@
                 <x-field name="due_date" type="date" label="Due" :value="old('due_date', $invoice->due_date?->toDateString())" required />
                 <div class="field">
                     <label class="field__label" for="client_id">Client<span class="field__req" aria-hidden="true">*</span></label>
-                    <select class="form-select @error('client_id') is-invalid @enderror" name="client_id" id="client_id" required>
+                    <select class="form-select @error('client_id') is-invalid @enderror" name="client_id" id="client_id" required @if ($errors->has('client_id')) aria-describedby="client_id-error" @endif>
                         <option value="">Select a client</option>
                         @foreach ($clients as $client)
                             <option value="{{ $client->id }}" @selected(old('client_id', $invoice->client_id) == $client->id) data-terms="{{ $client->payment_terms }}">{{ $client->username }}</option>
                         @endforeach
                     </select>
                     @error('client_id')
-                        <p class="field__error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>{{ $message }}</span></p>
+                        <p class="field__error" id="client_id-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>{{ $message }}</span></p>
                     @enderror
                 </div>
             </div>
@@ -51,6 +44,13 @@
                         <span>Add product</span>
                     </button>
                 </div>
+
+                @error('products_json')
+                    <p class="field__error" id="products_json-error" role="alert">
+                        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                        <span>{{ $message }}</span>
+                    </p>
+                @enderror
 
                 <div class="table-wrap">
                     <table class="line-items">

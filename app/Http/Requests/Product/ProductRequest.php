@@ -39,4 +39,17 @@ class ProductRequest extends FormRequest
             'description'=> 'nullable|string',
         ];
     }
+
+    /**
+     * The names the form uses, so a message reads "The stock field must be at
+     * least 0." instead of talking about "quantity".
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'quantity' => 'stock',
+        ];
+    }
 }

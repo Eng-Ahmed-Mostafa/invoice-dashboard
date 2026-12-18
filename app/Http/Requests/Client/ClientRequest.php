@@ -39,4 +39,18 @@ class ClientRequest extends FormRequest
             'payment_terms' => 'nullable|integer|min:0|max:365',
         ];
     }
+
+    /**
+     * The names the form uses, so a message reads "The name field is required."
+     * and not "The username field is required."
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'username' => 'name',
+            'payment_terms' => 'payment terms',
+        ];
+    }
 }

@@ -12,8 +12,8 @@
             <div class="form-grid">
                 <x-field name="title" label="Title" :value="$product->title" required />
                 <x-field name="slug" label="Slug" :value="$product->slug" />
-                <x-field name="price" type="number" label="Price" :value="$product->price" min="1" step="0.01" required />
-                <x-field name="quantity" type="number" label="Stock" :value="$product->quantity" min="1" />
+                <x-field name="price" type="number" label="Price" :value="$product->price" min="0" step="0.01" required />
+                <x-field name="quantity" type="number" label="Stock" :value="$product->quantity" min="0" />
                 <x-field name="description" type="textarea" label="Description" :value="$product->description" full />
                 <div class="field field--full">
                     <span class="field__label">Current image</span>

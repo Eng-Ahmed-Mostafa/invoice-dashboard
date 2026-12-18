@@ -11,8 +11,8 @@
                 <x-field name="title" label="Title" :value="old('title')" placeholder="Consulting hour" required />
                 <x-field name="slug" label="Slug" :value="old('slug')" placeholder="consulting-hour"
                     hint="Leave as generated unless you need a specific URL." />
-                <x-field name="price" type="number" label="Price" :value="old('price')" placeholder="250" min="1" step="0.01" required />
-                <x-field name="quantity" type="number" label="Stock" :value="old('quantity')" placeholder="10" min="1" />
+                <x-field name="price" type="number" label="Price" :value="old('price')" placeholder="250" min="0" step="0.01" required />
+                <x-field name="quantity" type="number" label="Stock" :value="old('quantity')" placeholder="10" min="0" />
                 <x-field name="description" type="textarea" label="Description" :value="old('description')" full />
                 <x-field name="image" type="file" label="Image" accept="image/*" full hint="Optional. Shown on the product list." />
             </div>

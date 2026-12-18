@@ -49,6 +49,20 @@ class InvoiceRequest extends FormRequest
     }
 
     /**
+     * The names the form uses, so a message reads "The client field is required."
+     * and not "The client id field is required."
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'client_id' => 'client',
+            'products_json' => 'products',
+        ];
+    }
+
+    /**
      * Validate the decoded line items inside products_json.
      */
     protected function itemsRule(): Closure
