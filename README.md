@@ -1,4 +1,4 @@
-# Invoices
+# Invoice Dashboard
 
 A Laravel web app for managing clients, products and invoices from an admin dashboard. Admins create invoices for clients, add products as line items, search and filter the list, and export invoices to PDF.
 
@@ -27,8 +27,8 @@ A Laravel web app for managing clients, products and invoices from an admin dash
 ## Getting started
 
 ```bash
-git clone https://github.com/Eng-Ahmed-Mostafa/invoices.git
-cd invoices
+git clone https://github.com/Eng-Ahmed-Mostafa/invoice-dashboard.git
+cd invoice-dashboard
 composer install
 npm install
 cp .env.example .env
