@@ -38,9 +38,13 @@ return [
             'report' => false,
         ],
 
+        // Uploads land straight in the web root (public/storage), so the web server
+        // serves them without `php artisan storage:link`. Shared hosting with no
+        // terminal has no way to create that symlink, and without it every uploaded
+        // image is a 403.
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            'root' => public_path('storage'),
             'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
             'throw' => false,
